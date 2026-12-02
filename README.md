@@ -50,7 +50,34 @@ epsilon-modeasy-hub
 
 ## Usage
 
-> TODO
+Requires the [.NET SDK 10](https://dotnet.microsoft.com/download) (run all commands from the repository root).
+
+Run the app:
+
+```
+dotnet run --project src/gui/ModEasyHub.Gui
+```
+
+Build everything:
+
+```
+dotnet build
+```
+
+Run all tests:
+
+```
+dotnet test
+```
+
+Run only one test project:
+
+```
+dotnet test tests/core/ModEasyHub.Core.Tests
+dotnet test tests/gui/ModEasyHub.Gui.Tests
+```
+
+> The first `dotnet build` / `dotnet test` can take a couple of minutes while NuGet packages are restored.
 
 ## Config
 

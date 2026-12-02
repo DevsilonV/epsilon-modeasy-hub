@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>ModEasy Hub</value></data>
+  <data name="MyGamesTitle" xml:space="preserve"><value>My games</value></data>
+  <data name="AddGameButton" xml:space="preserve"><value>+ Add game</value></data>
+  <data name="EmptyState" xml:space="preserve"><value>No games added yet.</value></data>
+  <data name="NotFoundLabel" xml:space="preserve"><value>Not found</value></data>
+  <data name="RemoveButton" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveConfirmTitle" xml:space="preserve"><value>Remove game</value></data>
+  <data name="RemoveConfirmMessage" xml:space="preserve"><value>Remove this game from the list? Your game files will not be deleted.</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OkButton" xml:space="preserve"><value>OK</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="InfoTitle" xml:space="preserve"><value>Notice</value></data>
+  <data name="PickExeTitle" xml:space="preserve"><value>Select a game executable</value></data>
+  <data name="PickExeFilterName" xml:space="preserve"><value>Windows executable (*.exe)</value></data>
+  <data name="ErrorNotExeFile" xml:space="preserve"><value>Please select an .exe file.</value></data>
+  <data name="ErrorFileNotFound" xml:space="preserve"><value>The selected file does not exist.</value></data>
+  <data name="ErrorAlreadyAdded" xml:space="preserve"><value>This game is already added.</value></data>
+  <data name="ErrorGameNotInList" xml:space="preserve"><value>This game is no longer in the list.</value></data>
+  <data name="ErrorSaveFailed" xml:space="preserve"><value>The games list could not be saved. Your changes may be lost if the app closes.</value></data>
+  <data name="CorruptConfigMessage" xml:space="preserve"><value>The games list file could not be read. It was kept as a backup and a new empty list was started.</value></data>
+  <data name="LoadFailedMessage" xml:space="preserve"><value>The games list could not be loaded. Your saved games have not been changed.</value></data>
+  <data name="ReloadButton" xml:space="preserve"><value>Reload</value></data>
+</root>

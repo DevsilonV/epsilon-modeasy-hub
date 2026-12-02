@@ -2,7 +2,20 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+        xmlns:res="using:ModEasyHub.Gui.Resources"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ModEasyHub.Gui.Views.MainWindow"
-        Title="ModEasy Hub">
+        x:DataType="vm:MainViewModel"
+        Width="800" Height="500" MinWidth="480" MinHeight="320"
+        Title="{x:Static res:Strings.AppTitle}">
+    <Grid RowDefinitions="Auto,*" Margin="24">
+        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
+
+        <StackPanel Grid.Row="1" IsVisible="{Binding IsEmpty}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+            <TextBlock Text="{Binding EmptyStateText}" HorizontalAlignment="Center" />
+            <Button Content="{Binding AddGameText}" HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
 </Window>

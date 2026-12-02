@@ -1,6 +1,10 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using ModEasyHub.Core.Games;
+using ModEasyHub.Core.IO;
+using ModEasyHub.Core.Storage;
+using ModEasyHub.Gui.ViewModels;
 using ModEasyHub.Gui.Views;
 
 namespace ModEasyHub.Gui;
@@ -16,7 +20,13 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            var library = new GameLibrary(
+                new JsonGamesStore(AppDataPaths.GetGamesFilePath()),
+                new PhysicalFileSystem());
+            var viewModel = new MainViewModel(library);
+            var window = new MainWindow { DataContext = viewModel };
+            window.Opened += async (_, _) => await viewModel.InitializeAsync();
+            desktop.MainWindow = window;
         }
 
         base.OnFrameworkInitializationCompleted();
