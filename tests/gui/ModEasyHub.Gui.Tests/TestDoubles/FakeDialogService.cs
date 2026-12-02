@@ -19,6 +19,19 @@ public sealed class FakeDialogService : IDialogService
         return Task.CompletedTask;
     }
 
+    public bool ConfirmResult { get; set; }
+
+    public int ConfirmCalls { get; private set; }
+
+    public string? LastConfirmMessage { get; private set; }
+
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    {
+        ConfirmCalls++;
+        LastConfirmMessage = message;
+        return Task.FromResult(ConfirmResult);
+    }
+
     public Task<string?> PickExeAsync()
     {
         PickCalls++;

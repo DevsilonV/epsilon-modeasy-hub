@@ -17,4 +17,14 @@ public sealed class GameCardViewModelTests
         Assert.Equal("Alpha", vm.Name);
         Assert.Equal(g.ExePath, vm.ExePath);
     }
+
+    [Fact]
+    public void RemoveText_ComesFromStrings()
+    {
+        var g = Game.FromExePath(TestPaths.Exe("Alpha"));
+
+        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found));
+
+        Assert.Equal("Remove", vm.RemoveText);
+    }
 }

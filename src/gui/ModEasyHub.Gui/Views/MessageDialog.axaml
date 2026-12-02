@@ -5,7 +5,11 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <StackPanel Margin="24" Spacing="20">
         <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
-        <Button x:Name="OkButton" HorizontalAlignment="Right" MinWidth="80"
-                HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button x:Name="OkButton" MinWidth="80" HorizontalContentAlignment="Center"
+                    IsDefault="True" IsCancel="True" />
+            <Button x:Name="CancelButton" MinWidth="80" HorizontalContentAlignment="Center"
+                    IsVisible="False" />
+        </StackPanel>
     </StackPanel>
 </Window>

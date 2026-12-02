@@ -17,6 +17,9 @@
             </Viewbox>
             <TextBlock Text="{Binding Name}" TextAlignment="Center"
                        TextTrimming="CharacterEllipsis" MaxLines="1" />
+            <Button Content="{Binding RemoveText}" HorizontalAlignment="Center"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveGameCommand}"
+                    CommandParameter="{Binding}" />
         </StackPanel>
     </Border>
 </UserControl>

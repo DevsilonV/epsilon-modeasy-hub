@@ -25,4 +25,7 @@ public sealed class AvaloniaDialogService(Window owner) : IDialogService
 
     public Task ShowMessageAsync(string title, string message) =>
         new MessageDialog(title, message).ShowDialog(owner);
+
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
+        await MessageDialog.CreateConfirm(title, message, confirmText).ShowDialog<bool>(owner);
 }
