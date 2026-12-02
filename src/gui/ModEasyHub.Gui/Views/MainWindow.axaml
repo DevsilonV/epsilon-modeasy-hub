@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+        xmlns:views="using:ModEasyHub.Gui.Views"
         xmlns:res="using:ModEasyHub.Gui.Resources"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ModEasyHub.Gui.Views.MainWindow"
@@ -10,12 +11,34 @@
         Width="800" Height="500" MinWidth="480" MinHeight="320"
         Title="{x:Static res:Strings.AppTitle}">
     <Grid RowDefinitions="Auto,*" Margin="24">
-        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
+            <!-- Con la lista vacía solo se ve el botón central -->
+            <Button Grid.Column="1" Content="{Binding AddGameText}"
+                    Command="{Binding AddGameCommand}"
+                    IsVisible="{Binding !IsEmpty}" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" IsVisible="{Binding !IsEmpty}">
+            <ItemsControl ItemsSource="{Binding Games}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GameCardViewModel">
+                        <views:GameCardView />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
 
         <StackPanel Grid.Row="1" IsVisible="{Binding IsEmpty}"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
             <TextBlock Text="{Binding EmptyStateText}" HorizontalAlignment="Center" />
-            <Button Content="{Binding AddGameText}" HorizontalAlignment="Center" />
+            <Button Content="{Binding AddGameText}" Command="{Binding AddGameCommand}"
+                    HorizontalAlignment="Center" />
         </StackPanel>
     </Grid>
 </Window>

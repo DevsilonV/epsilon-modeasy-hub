@@ -1,0 +1,13 @@
+using ModEasyHub.Core.Games;
+
+namespace ModEasyHub.Gui.ViewModels;
+
+public sealed class GameCardViewModel(GameItem item)
+{
+    public Guid Id => item.Game.Id;
+
+    public string Name => item.Game.Name;
+
+    /// <summary>Ruta completa del .exe; se muestra como tooltip.</summary>
+    public string ExePath => item.Game.ExePath;
+}

@@ -7,7 +7,7 @@ namespace ModEasyHub.Gui.Tests;
 public sealed class MainViewModelLoadTests
 {
     private static MainViewModel Create(InMemoryGamesStore store, FakeFileSystem fs) =>
-        new(new GameLibrary(store, fs));
+        new(new GameLibrary(store, fs), new FakeDialogService());
 
     [Fact]
     public async Task Initialize_NoGames_IsEmptyTrue()
@@ -29,6 +29,18 @@ public sealed class MainViewModelLoadTests
         await vm.InitializeAsync();
 
         Assert.False(vm.IsEmpty);
+    }
+
+    [Fact]
+    public async Task Initialize_WithStoredGames_ShowsOneCardPerGame()
+    {
+        var alpha = Game.FromExePath(TestPaths.Exe("Alpha"));
+        var beta = Game.FromExePath(TestPaths.Exe("Beta"));
+        var vm = Create(new InMemoryGamesStore(alpha, beta), new FakeFileSystem(alpha.ExePath, beta.ExePath));
+
+        await vm.InitializeAsync();
+
+        Assert.Equal(new[] { "Alpha", "Beta" }, vm.Games.Select(g => g.Name));
     }
 
     [Fact]
