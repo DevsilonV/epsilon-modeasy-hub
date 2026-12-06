@@ -170,3 +170,17 @@ Estado:
 - La interfaz está casi completa. Falta enlazar funcionalidad y "decorarla" (objetivo secundario)
 - Los archivos actualizados ahora están guardados en GitHub, por migración de OSF
 > *No hay archivos nuevos hoy, quitando éste
+
+# 06/12/2026
+
+# **No es dia de clase**
+
+Hoy, domingo, decidí acabar la interfaz *v1* y añadir un detalle a ésta: los juegos ahora tienen icono para diferenciarlos más fácilmente
+
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado: 
+- **V1 del proyecto finalizada**. En la V2, se añade la funcionalidad de "añadir mods", y en la V3 se añaden los agentes
+- He dejado la decoración para más adelante
+- Archivos actualizados:
+> Éste

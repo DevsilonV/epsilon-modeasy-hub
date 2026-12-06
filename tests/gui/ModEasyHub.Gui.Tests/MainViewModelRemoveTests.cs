@@ -80,4 +80,14 @@ public sealed class MainViewModelRemoveTests
         Assert.Equal("The games list could not be saved. Your changes may be lost if the app closes.", message);
         Assert.Empty(_vm.Games);
     }
+
+    [Fact]
+    public async Task Remove_WhileLoadFailed_CannotExecute()
+    {
+        _store.ThrowOnLoad = true;
+        await _vm.InitializeAsync();
+
+        Assert.True(_vm.IsLoadFailed);
+        Assert.False(_vm.RemoveGameCommand.CanExecute(null));
+    }
 }

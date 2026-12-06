@@ -16,10 +16,10 @@
             <!-- Con la lista vacía solo se ve el botón central -->
             <Button Grid.Column="1" Content="{Binding AddGameText}"
                     Command="{Binding AddGameCommand}"
-                    IsVisible="{Binding !IsEmpty}" />
+                    IsVisible="{Binding ShowGames}" />
         </Grid>
 
-        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" IsVisible="{Binding !IsEmpty}">
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" IsVisible="{Binding ShowGames}">
             <ItemsControl ItemsSource="{Binding Games}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -38,6 +38,14 @@
                     HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
             <TextBlock Text="{Binding EmptyStateText}" HorizontalAlignment="Center" />
             <Button Content="{Binding AddGameText}" Command="{Binding AddGameCommand}"
+                    HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" IsVisible="{Binding IsLoadFailed}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+            <TextBlock Text="{Binding LoadFailedText}" HorizontalAlignment="Center"
+                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" />
+            <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}"
                     HorizontalAlignment="Center" />
         </StackPanel>
     </Grid>

@@ -11,7 +11,15 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
 {
     /// <summary>Falso hasta que se carga la lista, para no parpadear el estado vacío.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowGames))]
     private bool _isEmpty;
+
+    /// <summary>Verdadero si la última carga devolvió <see cref="LoadOutcome.Failed"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowGames))]
+    [NotifyCanExecuteChangedFor(nameof(AddGameCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveGameCommand))]
+    private bool _isLoadFailed;
 
     public ObservableCollection<GameCardViewModel> Games { get; } = [];
 
@@ -21,14 +29,31 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
 
     public string EmptyStateText => Strings.EmptyState;
 
-    public Task InitializeAsync()
-    {
-        library.Load();
-        Refresh();
-        return Task.CompletedTask;
-    }
+    /// <summary>Cuadrícula y botón de cabecera: ni con la lista vacía ni con la carga fallida.</summary>
+    public bool ShowGames => !IsEmpty && !IsLoadFailed;
+
+    public string LoadFailedText => Strings.LoadFailedMessage;
+
+    public string ReloadText => Strings.ReloadButton;
+
+    public Task InitializeAsync() => LoadAsync();
 
     [RelayCommand]
+    private Task ReloadAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var outcome = library.Load();
+        IsLoadFailed = outcome == LoadOutcome.Failed;
+        Refresh();
+
+        if (outcome == LoadOutcome.RecoveredFromCorruption)
+            await dialogs.ShowMessageAsync(Strings.InfoTitle, Strings.CorruptConfigMessage);
+    }
+
+    private bool CanModify() => !IsLoadFailed;
+
+    [RelayCommand(CanExecute = nameof(CanModify))]
     private async Task AddGameAsync()
     {
         var path = await dialogs.PickExeAsync();
@@ -43,7 +68,7 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
         Refresh();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanModify))]
     private async Task RemoveGameAsync(GameCardViewModel card)
     {
         var confirmed = await dialogs.ConfirmAsync(
@@ -64,6 +89,6 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
         Games.Clear();
         foreach (var item in library.GetGames())
             Games.Add(new GameCardViewModel(item));
-        IsEmpty = Games.Count == 0;
+        IsEmpty = Games.Count == 0 && !IsLoadFailed;
     }
 }
