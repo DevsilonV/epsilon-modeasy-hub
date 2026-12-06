@@ -1,0 +1,172 @@
+
+# 21/09/2026
+
+**Primera mitad de clase**
+    Hemos visto un video de comparación sobre las IA's con más usuarios a través del tiempo.
+    La clasificación actual es (en orden de más a menos): ChatGPT, Gemini, Doubao, Claude, Qwen...
+    
+    He revisado la lista de enlaces a influencers de IA, he hecho un cribado de los que parecen más útiles para revisarlos en casa
+    
+    Investigué por encima qué es JEV (jevai.net). Parece importante, haré un reporte sobre él.
+        + También investigar LAIA, una versión "temprana y barata" de JEV
+        + Hay una tercera versión, no he podido tomar el nombre
+    
+    "Métodos de estudio": tomar varias páginas de interés, cargarlas en Gemini Notebook. De esa manera puedo obtener información de distintas fuentes y refinar las ideas más rápido
+    
+    .
+    
+**Segunda mitad de clase**
+    Comentamos de manera extensiva los "influencers" y el profesor dió su opinión sobre algunos de ellos. Destaco:
+        + La Tribu Divisual
+        + Llamaindex
+        + Midudev
+        + Freddy Vega
+        + The Wild Project, algunos videos específicos
+        + UGR media
+        + Wes Roth
+        + Dot CSV Lab
+
+<br><br>
+
+# 23/09/2026 & 28/09/2026
+
+OSF ha borrado las entradas de estos dos días.
+
+<br><br>
+
+# 30/09/2026
+
+**Primera mitad de clase**
+    El profesor ha explicado las ideas de la clase de hoy
+    - Voy a resumir la ["Week 1" de la web franrodrigo.es](https://franrodrigo.es/es/teaching/agentic-ai/introduction-to-ai-agents)
+
+**Segunda mitad de clase**
+    - Hemos pasado toda la clase investigando el curso anterior
+    - Hice un documento con las ideas que he obtenido con el estudio
+
+<br><br>
+
+# 14/10/2026
+
+# **Temática de la clase**
+- De nuevo, toda la clase puso en común ideas que tenían y/o dónde pensaban que podrían aplicar IAs agénticas como proyecto
+    
+- En mi caso, presenté la idea de poder hacer un sistema recomendador adaptado a una aplicación que estoy desarrollando:
+        Teniendo ya datos sobre los que trabajar (obtenidos mediante APIs y Web Scrapping), se podrían relacionar las acciones
+        y búsquedas del usuario dentro de la aplicación para obtener un aproximado de productos que le podrían interesar.
+
+<br><br>
+
+# 19/10/2026
+
+# **Temática de la clase**
+- El profesor nos ha recomendado ver un video (Nate B Jones, "The 5 skills I'd bet On For 2027") y hemos hablado sobre cosas varias, entre ellas cómo nos afectan herramientas como REA (Ingeniería inversa) al estado actual del desarrollo de aplicaciones
+    
+- He visto el video y haré un resumen (la hora de clase va a acabar y no me da tiempo). Lo dejaré subido en formato pdf a la plataforma OSF como "Opinión del video de Nate B Jones, 5 skills"
+
+<br><br>
+
+# 26/10/2026
+
+# **Temática de la clase**
+- El profesor hoy se encuentra mal. No daremos mucha clase. 
+- Además faltan muchos alumnos por un examen que hay mañana
+
+<br><br>
+
+# 28/10/2026
+
+# **Temática de la clase**
+- Hablamos sobre Karpathy, ingeniería inversa (ahora hay muchos repos disponibles sobre el tema)
+- También hemos hablado sobre el estado actual de los informáticos en el mundo laboral
+
+<br><br>
+
+# 04/11/2026
+
+# **Temática de la clase**
+Se explicaron los criterios de evaluación:
+1. Exterior: "Lecciones aprendidas y experiencia"
+2. Interior:
+    - Contenido:
+        - Readme.md de GitHub
+        - PowerPoint (.pptx o algo de ese palo)
+        - Video presentación
+        - Abstract?? - se hace al final
+        - Y, obviamente, la "chicha" del proyecto. Código y tal
+        - Un DAFO
+
+<br><br>
+
+# 18/11/2026
+
+# **Temática de la clase**
+
+El profesor sigue haciendo revisiones de estado a trabajos de compañeros
+
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado:
+- Hecha la versión 1 de especificación y de plan de implementación
+- Se han subido los archivos respectivos aquí, al OSF.
+> core-implementation1.md,
+> core-version1.md,
+> gui-implementation1.md,
+> gui-version1.md,
+> idea-incial.md
+
+**!** Los archivos citados anteriormente no se encuentran el el GitHub; son únicamente de seguimiento y no están versionados
+
+**!** No se ha iniciado la implementación. Espero tenerla hecha antes de la siguiente sesión de clase, por lo menos la version 1
+
+<br><br>
+
+# 23/11/2026
+
+# **Temática de la clase**
+
+Casi toda la clase fue una charla del profesor. Avancé un poco con el trabajo, ya lo había iniciado.
+
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado:
+- Iniciada la implementación. No se ha acabado la versión 1, pero avanzo con rapidez
+- Se han implementado el esqueleto general de la aplicación (estructura de carpetas) y archivos de datos para los juegos a guardar, sus estados y su formato de almacenamiento. No he empezado con la interfaz
+- Se han subido los archivos respectivos aquí, al OSF.
+> *No hay archivos nuevos hoy
+
+<br><br>
+
+# 25/11/2026
+
+# **Temática de la clase**
+
+Hablamos sobre cómo organizar los proyectos, ahora que OSF puede cerrar
+
+---
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado:
+- Sigo con la implementación de la versión 1 de la app.
+- Finalicé la versión 1 de "core" (la funcionalidad general)
+- Inicié el frontend (el apartado visual), pero tardó mucho en descargar los paquetes que voy a usar, por lo que no he avanzado mucho
+- Se han subido los archivos:
+> `gui-version1.md`, `gui-implementation1.md`, `core-version1.md`, `core-implementation1.md`
+
+<br><br>
+
+# 02/12/2026
+
+# **Temática de la clase**
+
+Clase taller
+
+He aprovechado para hacer la migración de la wiki del OSF a un archivo `.md` (éste). A partir de ahora acutalizaré mi estado del proyecto aquí, y el OSF quedará un poco de lado
+
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado:
+- Sigo con la implementación de la versión 1 de la app.
+- La interfaz está casi completa. Falta enlazar funcionalidad y "decorarla" (objetivo secundario)
+- Los archivos actualizados ahora están guardados en GitHub, por migración de OSF
+> *No hay archivos nuevos hoy, quitando éste
