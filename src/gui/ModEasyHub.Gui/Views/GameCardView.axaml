@@ -17,6 +17,8 @@
             </Viewbox>
             <TextBlock Text="{Binding Name}" TextAlignment="Center"
                        TextTrimming="CharacterEllipsis" MaxLines="1" />
+            <TextBlock Text="{Binding NotFoundText}" TextAlignment="Center"
+                       IsVisible="{Binding IsNotFound}" />
             <Button Content="{Binding RemoveText}" HorizontalAlignment="Center"
                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveGameCommand}"
                     CommandParameter="{Binding}" />

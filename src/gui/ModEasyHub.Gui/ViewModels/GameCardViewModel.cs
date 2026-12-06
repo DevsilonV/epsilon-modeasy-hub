@@ -13,4 +13,8 @@ public sealed class GameCardViewModel(GameItem item)
     public string ExePath => item.Game.ExePath;
 
     public string RemoveText => Strings.RemoveButton;
+
+    public bool IsNotFound => item.Status == GameStatus.NotFound;
+
+    public string NotFoundText => Strings.NotFoundLabel;
 }

@@ -44,6 +44,17 @@ public sealed class MainViewModelLoadTests
     }
 
     [Fact]
+    public async Task Initialize_MissingExe_ShowsNotFoundCard()
+    {
+        var alpha = Game.FromExePath(TestPaths.Exe("Alpha"));
+        var vm = Create(new InMemoryGamesStore(alpha), new FakeFileSystem());
+
+        await vm.InitializeAsync();
+
+        Assert.True(Assert.Single(vm.Games).IsNotFound);
+    }
+
+    [Fact]
     public void Texts_AreEnglishFromStrings()
     {
         var vm = Create(new InMemoryGamesStore(), new FakeFileSystem());

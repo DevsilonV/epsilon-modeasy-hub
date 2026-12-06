@@ -27,4 +27,23 @@ public sealed class GameCardViewModelTests
 
         Assert.Equal("Remove", vm.RemoveText);
     }
+
+    [Fact]
+    public void NotFoundStatus_SetsIsNotFound()
+    {
+        var g = Game.FromExePath(TestPaths.Exe("Alpha"));
+
+        Assert.True(new GameCardViewModel(new GameItem(g, GameStatus.NotFound)).IsNotFound);
+        Assert.False(new GameCardViewModel(new GameItem(g, GameStatus.Found)).IsNotFound);
+    }
+
+    [Fact]
+    public void NotFoundText_ComesFromStrings()
+    {
+        var g = Game.FromExePath(TestPaths.Exe("Alpha"));
+
+        var vm = new GameCardViewModel(new GameItem(g, GameStatus.NotFound));
+
+        Assert.Equal("Not found", vm.NotFoundText);
+    }
 }
