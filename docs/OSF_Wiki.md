@@ -184,3 +184,11 @@ Estado:
 - He dejado la decoración para más adelante
 - Archivos actualizados:
 > Éste
+
+# 06/12/2026
+
+# **No es dia de clase**
+
+He pasado el primer resumen (los hago en `markdown`) del libro "Agentic AI Playbook: A Practical Guide to Design, Build and Scale AI Agents" a formato PDF y lo he subido a `docs/` 
+
+## No hay cambios en el proyecto hoy
