@@ -171,6 +171,8 @@ Estado:
 - Los archivos actualizados ahora están guardados en GitHub, por migración de OSF
 > *No hay archivos nuevos hoy, quitando éste
 
+<br><br>
+
 # 06/12/2026
 
 # **No es dia de clase**
@@ -185,6 +187,8 @@ Estado:
 - Archivos actualizados:
 > Éste
 
+<br><br>
+
 # 06/12/2026
 
 # **No es dia de clase**
@@ -192,6 +196,8 @@ Estado:
 He pasado el primer resumen (los hago en `markdown`) del libro "Agentic AI Playbook: A Practical Guide to Design, Build and Scale AI Agents" a formato PDF y lo he subido a `docs/` 
 
 ## No hay cambios en el proyecto hoy
+
+<br><br>
 
 # 08/12/2026
 
