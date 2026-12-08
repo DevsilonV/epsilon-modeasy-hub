@@ -192,3 +192,11 @@ Estado:
 He pasado el primer resumen (los hago en `markdown`) del libro "Agentic AI Playbook: A Practical Guide to Design, Build and Scale AI Agents" a formato PDF y lo he subido a `docs/` 
 
 ## No hay cambios en el proyecto hoy
+
+# 08/12/2026
+
+# **No es dia de clase**
+
+He subido otros dos documentos resumen de libros en formato `markdown` y `PDF` en `docs/` 
+
+## No hay cambios en el proyecto hoy
