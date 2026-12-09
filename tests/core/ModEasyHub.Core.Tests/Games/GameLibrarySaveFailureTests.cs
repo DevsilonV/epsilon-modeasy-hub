@@ -64,7 +64,7 @@ public sealed class GameLibrarySaveFailureTests
         {
             var store = new JsonGamesStore(Path.Combine(blocker, "games.json"));
 
-            Assert.Throws<GamesStoreException>(() => store.Save([Game.FromExePath(TestPaths.Exe("Alpha"))]));
+            Assert.Throws<GamesStoreException>(() => store.Save([Game.FromExePath(TestPaths.Exe("Alpha"))], []));
         }
         finally
         {

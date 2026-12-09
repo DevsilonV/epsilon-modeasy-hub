@@ -113,7 +113,8 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem, IIcon
     {
         try
         {
-            store.Save(_games);
+            // T3 añade la lista de repos de la biblioteca; de momento se guarda vacía.
+            store.Save(_games, []);
         }
         catch (GamesStoreException)
         {

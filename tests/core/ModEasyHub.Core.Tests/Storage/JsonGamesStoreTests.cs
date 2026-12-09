@@ -1,4 +1,5 @@
 using ModEasyHub.Core.Games;
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Core.Storage;
 using ModEasyHub.Core.Tests.TestDoubles;
 
@@ -29,7 +30,7 @@ public sealed class JsonGamesStoreTests : IDisposable
     public void SaveThenLoad_RoundTripsGames()
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
-        Store().Save([g]);
+        Store().Save([g], []);
 
         var r = Store().Load();
 
@@ -41,7 +42,7 @@ public sealed class JsonGamesStoreTests : IDisposable
     public void Save_CreatesMissingDirectory()
     {
         Assert.False(Directory.Exists(_dir));
-        Store().Save([]);
+        Store().Save([], []);
         Assert.True(File.Exists(FilePath));
     }
 
@@ -74,7 +75,7 @@ public sealed class JsonGamesStoreTests : IDisposable
         var store = Store();
         store.Load();
 
-        store.Save([Game.FromExePath(TestPaths.Exe("Alpha"))]);
+        store.Save([Game.FromExePath(TestPaths.Exe("Alpha"))], []);
 
         var backup = Assert.Single(Directory.GetFiles(_dir, "*.bak"));
         Assert.Equal("not json {{{", File.ReadAllText(backup));
@@ -87,8 +88,91 @@ public sealed class JsonGamesStoreTests : IDisposable
         // Un directorio en el lugar de games.json hace fallar File.Move tras escribir el .tmp
         Directory.CreateDirectory(FilePath);
 
-        Assert.Throws<GamesStoreException>(() => Store().Save([Game.FromExePath(TestPaths.Exe("Alpha"))]));
+        Assert.Throws<GamesStoreException>(() => Store().Save([Game.FromExePath(TestPaths.Exe("Alpha"))], []));
 
         Assert.False(File.Exists(FilePath + ".tmp"));
+    }
+
+    [Fact]
+    public void SaveThenLoad_RoundTripsReposAndGameLinks()
+    {
+        var modpacks = new RepoRef("DevsilonV", "modpacks");
+        var other = new RepoRef("Someone", "other-pack");
+        var linked = Game.FromExePath(TestPaths.Exe("Alpha")) with
+        {
+            Repo = modpacks,
+            Installed = new InstalledPackage(123, "v12", "sha256:abc")
+        };
+        var noDigest = Game.FromExePath(TestPaths.Exe("Beta")) with
+        {
+            Repo = other,
+            Installed = new InstalledPackage(456, "v1", null)
+        };
+        var unlinked = Game.FromExePath(TestPaths.Exe("Gamma"));
+
+        Store().Save([linked, noDigest, unlinked], [modpacks, other]);
+        var r = Store().Load();
+
+        Assert.Equal(new[] { linked, noDigest, unlinked }, r.Games);
+        Assert.Equal(new[] { modpacks, other }, r.Repos);
+        Assert.Equal("DevsilonV", r.Repos[0].Owner);
+        Assert.False(r.RecoveredFromCorruption);
+    }
+
+    [Fact]
+    public void Load_SchemaV1File_LoadsGamesWithNoRepos()
+    {
+        var id = Guid.NewGuid();
+        var exe = TestPaths.Exe("Alpha");
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath,
+            $$"""{"schemaVersion":1,"games":[{"id":"{{id}}","name":"Alpha","exePath":{{System.Text.Json.JsonSerializer.Serialize(exe)}}}]}""");
+
+        var r = Store().Load();
+
+        var game = Assert.Single(r.Games);
+        Assert.Equal(new Game(id, "Alpha", exe), game);
+        Assert.Null(game.Repo);
+        Assert.Null(game.Installed);
+        Assert.Empty(r.Repos);
+        Assert.False(r.RecoveredFromCorruption);
+    }
+
+    [Fact]
+    public void Save_AlwaysWritesSchemaV2()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, """{"schemaVersion":1,"games":[]}""");
+        var store = Store();
+        var r = store.Load();
+
+        store.Save(r.Games, r.Repos);
+
+        Assert.Contains("\"schemaVersion\": 2", File.ReadAllText(FilePath));
+    }
+
+    [Fact]
+    public void Load_SchemaV3_TreatedAsCorrupt()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(FilePath, """{"schemaVersion":3,"repos":[],"games":[]}""");
+
+        var r = Store().Load();
+
+        Assert.True(r.RecoveredFromCorruption);
+        Assert.Single(Directory.GetFiles(_dir, "*.bak"));
+    }
+
+    [Fact]
+    public void Load_GameRepoNotInRepoList_TreatedAsCorrupt()
+    {
+        var game = Game.FromExePath(TestPaths.Exe("Alpha")) with { Repo = new RepoRef("DevsilonV", "modpacks") };
+        Store().Save([game], []);
+
+        var r = Store().Load();
+
+        Assert.Empty(r.Games);
+        Assert.True(r.RecoveredFromCorruption);
+        Assert.Single(Directory.GetFiles(_dir, "*.bak"));
     }
 }
