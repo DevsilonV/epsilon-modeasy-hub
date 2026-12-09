@@ -1,23 +1,43 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+             xmlns:conv="using:ModEasyHub.Gui.Converters"
              x:Class="ModEasyHub.Gui.Views.GameCardView"
              x:DataType="vm:GameCardViewModel">
+    <UserControl.Resources>
+        <conv:IconPathToBitmapConverter x:Key="IconPathToBitmap" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <!-- Juego no encontrado: icono y nombre atenuados, texto en rojo suave -->
+        <Style Selector="StackPanel.notfound">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="TextBlock.notfoundlabel">
+            <Setter Property="Foreground" Value="#E57373" />
+        </Style>
+    </UserControl.Styles>
     <Border Width="140" Margin="6" Padding="12"
             CornerRadius="8" BorderThickness="1"
             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
             ToolTip.Tip="{Binding ExePath}">
         <StackPanel Spacing="10">
-            <!-- Icono genérico, igual para todos los juegos -->
-            <Viewbox Width="64" Height="64" HorizontalAlignment="Center">
-                <Canvas Width="24" Height="24">
-                    <Path Fill="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                          Data="M6,9 H18 A4,4 0 0 1 22,13 V15 A3,3 0 0 1 16,16 H8 A3,3 0 0 1 2,15 V13 A4,4 0 0 1 6,9 Z M7,11 V12 H6 V13 H7 V14 H8 V13 H9 V12 H8 V11 Z" />
-                </Canvas>
-            </Viewbox>
-            <TextBlock Text="{Binding Name}" TextAlignment="Center"
-                       TextTrimming="CharacterEllipsis" MaxLines="1" />
-            <TextBlock Text="{Binding NotFoundText}" TextAlignment="Center"
+            <StackPanel Spacing="10" Classes.notfound="{Binding IsNotFound}">
+                <!-- Icono guardado del juego -->
+                <Image Source="{Binding IconPath, Converter={StaticResource IconPathToBitmap}}"
+                       IsVisible="{Binding HasIcon}"
+                       Width="96" Height="96" HorizontalAlignment="Center"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <!-- Mando genérico si el juego no tiene icono -->
+                <Viewbox Width="64" Height="64" HorizontalAlignment="Center" IsVisible="{Binding !HasIcon}">
+                    <Canvas Width="24" Height="24">
+                        <Path Fill="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                              Data="M6,9 H18 A4,4 0 0 1 22,13 V15 A3,3 0 0 1 16,16 H8 A3,3 0 0 1 2,15 V13 A4,4 0 0 1 6,9 Z M7,11 V12 H6 V13 H7 V14 H8 V13 H9 V12 H8 V11 Z" />
+                    </Canvas>
+                </Viewbox>
+                <TextBlock Text="{Binding Name}" TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+            </StackPanel>
+            <TextBlock Classes="notfoundlabel" Text="{Binding NotFoundText}" TextAlignment="Center"
                        IsVisible="{Binding IsNotFound}" />
             <Button Content="{Binding RemoveText}" HorizontalAlignment="Center"
                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveGameCommand}"

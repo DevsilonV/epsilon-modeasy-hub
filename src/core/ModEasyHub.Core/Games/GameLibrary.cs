@@ -1,9 +1,11 @@
+using ModEasyHub.Core.Icons;
 using ModEasyHub.Core.IO;
 using ModEasyHub.Core.Storage;
 
 namespace ModEasyHub.Core.Games;
 
-public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem)
+/// <param name="iconStore">Opcional: sin almacén no se guardan ni se muestran iconos.</param>
+public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem, IIconStore? iconStore = null)
 {
     private static readonly StringComparison PathComparison =
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
@@ -13,7 +15,8 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem)
 
     /// <summary>
     /// Carga la lista desde el almacén. Se puede volver a llamar (por ejemplo, para recargar tras un fallo).
-    /// Nunca escribe en el almacén.
+    /// Nunca escribe en el almacén de juegos.
+    /// Si la carga fue normal, guarda los iconos que falten y borra los huérfanos (ver <see cref="SyncIcons"/>).
     /// </summary>
     public LoadOutcome Load()
     {
@@ -32,13 +35,18 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem)
         _games.Clear();
         _games.AddRange(result.Games);
         _loadFailed = false;
-        return result.RecoveredFromCorruption ? LoadOutcome.RecoveredFromCorruption : LoadOutcome.Loaded;
+        var outcome = result.RecoveredFromCorruption ? LoadOutcome.RecoveredFromCorruption : LoadOutcome.Loaded;
+        SyncIcons(cleanOrphans: outcome == LoadOutcome.Loaded);
+        return outcome;
     }
 
     /// <summary>El estado se calcula en cada llamada: no se guarda.</summary>
     public IReadOnlyList<GameItem> GetGames() =>
         _games
-            .Select(g => new GameItem(g, fileSystem.FileExists(g.ExePath) ? GameStatus.Found : GameStatus.NotFound))
+            .Select(g => new GameItem(
+                g,
+                fileSystem.FileExists(g.ExePath) ? GameStatus.Found : GameStatus.NotFound,
+                TryGetIconPath(g.Id)))
             .ToList();
 
     /// <summary>
@@ -73,7 +81,9 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem)
 
         var game = Game.FromExePath(fullPath);
         _games.Add(game);
-        return Persist(game);
+        var result = Persist(game);
+        TryStoreIcon(game);
+        return result;
     }
 
     /// <summary>
@@ -90,7 +100,9 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem)
             return OperationResult.Failure(GameLibraryError.GameNotInList);
 
         _games.Remove(game);
-        return Persist(game);
+        var result = Persist(game);
+        BestEffort(() => iconStore?.Delete(id));
+        return result;
     }
 
     /// <summary>
@@ -109,5 +121,67 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem)
         }
 
         return OperationResult.Success(affected);
+    }
+
+    // --- Iconos: todo de mejor esfuerzo. Un fallo nunca cambia el resultado de una operación ni se avisa. ---
+
+    /// <summary>
+    /// Guarda el icono de cada juego que no lo tenga y cuyo .exe exista (juegos añadidos antes de esta función).
+    /// Con <paramref name="cleanOrphans"/>, borra además los iconos de juegos que ya no están en la lista.
+    /// No se limpia tras recuperar un archivo corrupto: la lista vacía haría parecer huérfanos todos los iconos
+    /// (decisión del desarrollador, 2026-12-09).
+    /// </summary>
+    private void SyncIcons(bool cleanOrphans)
+    {
+        if (iconStore is null)
+            return;
+
+        foreach (var game in _games)
+            if (TryGetIconPath(game.Id) is null && fileSystem.FileExists(game.ExePath))
+                TryStoreIcon(game);
+
+        if (!cleanOrphans)
+            return;
+
+        IReadOnlyCollection<Guid> stored = [];
+        BestEffort(() => stored = iconStore.ListIds());
+        var listed = _games.Select(g => g.Id).ToHashSet();
+        foreach (var id in stored.Where(id => !listed.Contains(id)))
+            BestEffort(() => iconStore.Delete(id));
+    }
+
+    /// <summary>Extrae el icono del .exe y lo guarda. Si no hay icono o algo falla, no hace nada.</summary>
+    private void TryStoreIcon(Game game)
+    {
+        if (iconStore is null)
+            return;
+
+        BestEffort(() =>
+        {
+            byte[]? icon;
+            using (var exe = fileSystem.OpenRead(game.ExePath))
+                icon = ExeIconReader.TryReadLargestIcon(exe);
+            if (icon is not null)
+                iconStore.Save(game.Id, icon);
+        });
+    }
+
+    private string? TryGetIconPath(Guid id)
+    {
+        string? path = null;
+        BestEffort(() => path = iconStore?.GetPath(id));
+        return path;
+    }
+
+    private static void BestEffort(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Los iconos son decorativos: un fallo de disco no debe impedir gestionar la lista.
+        }
     }
 }

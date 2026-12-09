@@ -46,4 +46,37 @@ public sealed class GameCardViewModelTests
 
         Assert.Equal("Not found", vm.NotFoundText);
     }
+
+    [Fact]
+    public void IconPath_ComesFromTheItem_AndHasIconIsTrue()
+    {
+        var g = Game.FromExePath(TestPaths.Exe("Alpha"));
+
+        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found, "/icons/alpha.png"));
+
+        Assert.Equal("/icons/alpha.png", vm.IconPath);
+        Assert.True(vm.HasIcon);
+    }
+
+    [Fact]
+    public void NoIconPath_HasIconIsFalse()
+    {
+        var g = Game.FromExePath(TestPaths.Exe("Alpha"));
+
+        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found));
+
+        Assert.Null(vm.IconPath);
+        Assert.False(vm.HasIcon);
+    }
+
+    [Fact]
+    public void NotFoundGameWithIcon_KeepsIcon()
+    {
+        var g = Game.FromExePath(TestPaths.Exe("Alpha"));
+
+        var vm = new GameCardViewModel(new GameItem(g, GameStatus.NotFound, "/icons/alpha.png"));
+
+        Assert.True(vm.IsNotFound);
+        Assert.True(vm.HasIcon);
+    }
 }

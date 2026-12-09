@@ -16,5 +16,10 @@ public sealed class GameCardViewModel(GameItem item)
 
     public bool IsNotFound => item.Status == GameStatus.NotFound;
 
+    /// <summary>Ruta del icono guardado del juego, o null. Se conserva aunque el .exe se haya perdido.</summary>
+    public string? IconPath => item.IconPath;
+
+    public bool HasIcon => IconPath is not null;
+
     public string NotFoundText => Strings.NotFoundLabel;
 }

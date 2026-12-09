@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ModEasyHub.Core.Games;
+using ModEasyHub.Core.Icons;
 using ModEasyHub.Core.IO;
 using ModEasyHub.Core.Storage;
 using ModEasyHub.Gui.Services;
@@ -23,7 +24,8 @@ public partial class App : Application
         {
             var library = new GameLibrary(
                 new JsonGamesStore(AppDataPaths.GetGamesFilePath()),
-                new PhysicalFileSystem());
+                new PhysicalFileSystem(),
+                new FileIconStore(AppDataPaths.GetIconsDirectory()));
             var window = new MainWindow();
             var viewModel = new MainViewModel(library, new AvaloniaDialogService(window));
             window.DataContext = viewModel;

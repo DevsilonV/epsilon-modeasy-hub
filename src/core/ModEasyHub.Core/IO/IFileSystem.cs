@@ -4,4 +4,7 @@ namespace ModEasyHub.Core.IO;
 public interface IFileSystem
 {
     bool FileExists(string path);
+
+    /// <summary>Abre un archivo en solo lectura, sin bloquearlo para otros lectores. Lanza si no existe.</summary>
+    Stream OpenRead(string path);
 }

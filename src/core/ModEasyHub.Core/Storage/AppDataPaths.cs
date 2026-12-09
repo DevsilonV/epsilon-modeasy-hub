@@ -9,6 +9,8 @@ public static class AppDataPaths
 
     private const string GamesFileName = "games.json";
 
+    private const string IconsFolderName = "icons";
+
     public static string GetDataDirectory(string? baseOverride = null)
     {
         var baseDirectory = baseOverride
@@ -18,4 +20,7 @@ public static class AppDataPaths
 
     public static string GetGamesFilePath(string? baseOverride = null) =>
         Path.Combine(GetDataDirectory(baseOverride), GamesFileName);
+
+    public static string GetIconsDirectory(string? baseOverride = null) =>
+        Path.Combine(GetDataDirectory(baseOverride), IconsFolderName);
 }

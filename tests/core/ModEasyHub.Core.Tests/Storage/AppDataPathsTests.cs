@@ -24,6 +24,14 @@ public sealed class AppDataPathsTests
     }
 
     [Fact]
+    public void GetIconsDirectory_IsIconsFolderInsideDataDirectory()
+    {
+        var @base = NewBase();
+
+        Assert.Equal(Path.Combine(@base, "EpsilonModEasyHub", "icons"), AppDataPaths.GetIconsDirectory(@base));
+    }
+
+    [Fact]
     public void GetDataDirectory_DefaultIsNotEmpty()
     {
         Assert.False(string.IsNullOrWhiteSpace(AppDataPaths.GetDataDirectory()));
