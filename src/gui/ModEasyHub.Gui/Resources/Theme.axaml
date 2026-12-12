@@ -1,0 +1,61 @@
+<!--
+    Colores de la app, en un solo sitio. Para cambiar el aspecto, se cambia aquí.
+
+    - Cada color está dos veces: "Dark" (tema oscuro) y "Light" (tema claro). La app sigue el tema del sistema.
+    - Las claves "App…" son nuestras y las usan las vistas con {DynamicResource App…}.
+    - Las demás claves sustituyen colores del tema Fluent2 (por ejemplo, los botones de todas las ventanas).
+      Deben existir en Fluent2, o el cambio no tiene efecto.
+    - ThemeResourcesTests comprueba que cada {DynamicResource} de las vistas está aquí, que Dark y Light tienen
+      las mismas claves y que las claves de Fluent2 sustituidas existen.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <!-- Bordes de tarjetas y botones -->
+            <Color x:Key="AppBorderColor">#3A3D44</Color>
+            <!-- Fondo de los botones: normal, al pasar el ratón, pulsado -->
+            <Color x:Key="AppSurfaceColor">#24262B</Color>
+            <Color x:Key="AppSurfaceHoverColor">#2E3137</Color>
+            <Color x:Key="AppSurfacePressedColor">#1C1D21</Color>
+
+            <SolidColorBrush x:Key="AppBorderBrush" Color="{StaticResource AppBorderColor}" />
+            <!-- Texto e iconos secundarios (estado de la tarjeta, mando genérico) -->
+            <SolidColorBrush x:Key="AppSecondaryTextBrush" Color="#A9ABB2" />
+            <!-- Estados con problema ("Couldn't check for updates", paquete duplicado) -->
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#FFB74D" />
+            <!-- "Not found" -->
+            <SolidColorBrush x:Key="AppErrorBrush" Color="#E57373" />
+
+            <!-- Botones de Fluent2 -->
+            <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource AppSurfaceColor}" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource AppSurfaceHoverColor}" />
+            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource AppSurfacePressedColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource AppBorderColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource AppBorderColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource AppBorderColor}" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="AppBorderColor">#C9CCD2</Color>
+            <Color x:Key="AppSurfaceColor">#F6F7F9</Color>
+            <Color x:Key="AppSurfaceHoverColor">#ECEEF1</Color>
+            <Color x:Key="AppSurfacePressedColor">#E2E5E9</Color>
+
+            <SolidColorBrush x:Key="AppBorderBrush" Color="{StaticResource AppBorderColor}" />
+            <SolidColorBrush x:Key="AppSecondaryTextBrush" Color="#5F636B" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#A15C00" />
+            <SolidColorBrush x:Key="AppErrorBrush" Color="#C62828" />
+
+            <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource AppSurfaceColor}" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource AppSurfaceHoverColor}" />
+            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource AppSurfacePressedColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource AppBorderColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource AppBorderColor}" />
+            <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource AppBorderColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Grosor del borde de los botones (igual en los dos temas) -->
+    <Thickness x:Key="ButtonThemeBorderThickness">1</Thickness>
+</ResourceDictionary>

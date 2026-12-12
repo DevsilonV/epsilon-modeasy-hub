@@ -147,4 +147,46 @@ public sealed class RepoPickerTests : IDisposable
         Assert.Same(_vm.ChangeRepoCommand, Alpha.ChangeRepoCommand);
         Assert.Same(_vm.RemoveGameCommand, Alpha.RemoveCommand);
     }
+
+    [Fact]
+    public async Task ChangeRepo_NoReposInList_CannotExecute()
+    {
+        _store.Repos.Clear();
+        await _vm.InitializeAsync();
+
+        Assert.False(_vm.ChangeRepoCommand.CanExecute(Alpha));
+    }
+
+    [Fact]
+    public async Task ChangeRepo_AfterAddingFirstRepo_CanExecute()
+    {
+        _store.Repos.Clear();
+        await _vm.InitializeAsync();
+        var raised = false;
+        _vm.ChangeRepoCommand.CanExecuteChanged += (_, _) => raised = true;
+        _dialogs.WhileRepositoriesOpen = async repos =>
+        {
+            repos.NewRepoUrl = "https://github.com/DevsilonV/modpacks";
+            await repos.AddRepoCommand.ExecuteAsync(null);
+        };
+
+        await _vm.ManageRepositoriesCommand.ExecuteAsync(null);
+
+        Assert.True(raised);
+        Assert.True(_vm.ChangeRepoCommand.CanExecute(Alpha));
+    }
+
+    [Fact]
+    public async Task ChangeRepo_AfterRemovingLastRepo_CannotExecute()
+    {
+        _store.Repos.Clear();
+        _store.Repos.Add(Modpacks);
+        await _vm.InitializeAsync();
+        _dialogs.ConfirmResult = true;
+        _dialogs.WhileRepositoriesOpen = repos => repos.RemoveRepoCommand.ExecuteAsync(Modpacks);
+
+        await _vm.ManageRepositoriesCommand.ExecuteAsync(null);
+
+        Assert.False(_vm.ChangeRepoCommand.CanExecute(Alpha));
+    }
 }

@@ -42,6 +42,27 @@ public sealed partial class MainViewModel(
 
     public ObservableCollection<GameCardViewModel> Games { get; } = [];
 
+    /// <summary>Tarjetas por fila (ver <see cref="GridLayout"/>).</summary>
+    [ObservableProperty]
+    private int _gridColumns = GridLayout.Default.Columns;
+
+    /// <summary>Escala de la cabecera y de los márgenes.</summary>
+    [ObservableProperty]
+    private double _uiScale = GridLayout.Default.UiScale;
+
+    /// <summary>Escala del contenido de cada tarjeta.</summary>
+    [ObservableProperty]
+    private double _cardScale = GridLayout.Default.CardScale;
+
+    /// <summary>La ventana llama a esto al cambiar de tamaño, con su ancho.</summary>
+    public void UpdateLayout(double windowWidth)
+    {
+        var layout = GridLayout.For(windowWidth);
+        GridColumns = layout.Columns;
+        UiScale = layout.UiScale;
+        CardScale = layout.CardScale;
+    }
+
     public string Title => Strings.MyGamesTitle;
 
     public string AddGameText => Strings.AddGameButton;
@@ -164,7 +185,10 @@ public sealed partial class MainViewModel(
     /// "Change repository…" de la tarjeta: el selector solo ofrece los repos con paquete para el juego.
     /// Sin ninguno, avisa y no abre el selector. Elegir el mismo repo o cancelar no cambia nada.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanModify))]
+    /// <summary>Sin ningún repo en la lista no hay nada que elegir: la opción sale desactivada.</summary>
+    private bool CanChangeRepo() => CanModify() && library.GetRepos().Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanChangeRepo))]
     private async Task ChangeRepoAsync(GameCardViewModel card)
     {
         var options = library.CandidateRepos(card.Id, registry);
@@ -196,6 +220,8 @@ public sealed partial class MainViewModel(
                 RemoveCommand = RemoveGameCommand
             });
         IsEmpty = Games.Count == 0 && !IsLoadFailed;
+        // La lista de repos puede haber cambiado (carga, ventana de repos).
+        ChangeRepoCommand.NotifyCanExecuteChanged();
     }
 
     private ModStatusInfo Evaluate(GameItem item)

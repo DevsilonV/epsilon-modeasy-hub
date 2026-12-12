@@ -5,13 +5,20 @@
         xmlns:vm="using:ModEasyHub.Gui.ViewModels"
         xmlns:views="using:ModEasyHub.Gui.Views"
         xmlns:res="using:ModEasyHub.Gui.Resources"
+        xmlns:conv="using:ModEasyHub.Gui.Converters"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ModEasyHub.Gui.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Width="800" Height="500" MinWidth="480" MinHeight="320"
         Title="{x:Static res:Strings.AppTitle}">
-    <Grid RowDefinitions="Auto,*" Margin="24">
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+    <Window.Resources>
+        <conv:ScaleConverter x:Key="Scale" />
+    </Window.Resources>
+    <!-- Márgenes y cabecera crecen con la ventana (UiScale); nunca son más pequeños que a 800 px -->
+    <Grid RowDefinitions="Auto,*" Margin="{Binding UiScale, Converter={StaticResource Scale}, ConverterParameter=24}">
+        <LayoutTransformControl Grid.Row="0"
+                                LayoutTransform="{Binding UiScale, Converter={StaticResource Scale}}">
+        <Grid ColumnDefinitions="*,Auto">
             <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <!-- Visible también con la lista vacía; no con la carga fallida.
@@ -29,12 +36,19 @@
                         IsVisible="{Binding ShowGames}" />
             </StackPanel>
         </Grid>
+        </LayoutTransformControl>
 
-        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" IsVisible="{Binding ShowGames}">
-            <ItemsControl ItemsSource="{Binding Games}">
+        <ScrollViewer Grid.Row="1" IsVisible="{Binding ShowGames}"
+                      Margin="{Binding UiScale, Converter={StaticResource Scale}, ConverterParameter='0,16,0,0'}">
+            <!-- Margin = GridLayout.Inset: que el borde de la última columna no toque el límite que recorta el scroll -->
+            <ItemsControl ItemsSource="{Binding Games}" Margin="2">
                 <ItemsControl.ItemsPanel>
+                    <!-- Columnas según el ancho de la ventana (5 por defecto, hasta 8); las tarjetas llenan la fila -->
                     <ItemsPanelTemplate>
-                        <WrapPanel />
+                        <UniformGrid VerticalAlignment="Top"
+                                     Columns="{Binding $parent[Window].((vm:MainViewModel)DataContext).GridColumns}"
+                                     ColumnSpacing="{Binding $parent[Window].((vm:MainViewModel)DataContext).UiScale, Converter={StaticResource Scale}, ConverterParameter=12}"
+                                     RowSpacing="{Binding $parent[Window].((vm:MainViewModel)DataContext).UiScale, Converter={StaticResource Scale}, ConverterParameter=12}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

@@ -6,28 +6,33 @@
              x:DataType="vm:GameCardViewModel">
     <UserControl.Resources>
         <conv:IconPathToBitmapConverter x:Key="IconPathToBitmap" />
+        <conv:ScaleConverter x:Key="Scale" />
     </UserControl.Resources>
     <UserControl.Styles>
-        <!-- Juego no encontrado: icono y nombre atenuados, texto en rojo suave -->
+        <!-- Juego no encontrado: icono y nombre atenuados, texto en rojo suave. Colores: Resources/Theme.axaml -->
         <Style Selector="StackPanel.notfound, TextBlock.notfound">
             <Setter Property="Opacity" Value="0.5" />
         </Style>
         <Style Selector="TextBlock.notfoundlabel">
-            <Setter Property="Foreground" Value="#E57373" />
+            <Setter Property="Foreground" Value="{DynamicResource AppErrorBrush}" />
         </Style>
         <!-- Estado de los mods: discreto; los problemas, en ámbar -->
         <Style Selector="TextBlock.status">
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppSecondaryTextBrush}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style Selector="TextBlock.status.warning">
-            <Setter Property="Foreground" Value="#FFB74D" />
+            <Setter Property="Foreground" Value="{DynamicResource AppWarningBrush}" />
         </Style>
     </UserControl.Styles>
-    <Border Width="140" Margin="6" Padding="12"
+    <!-- Sin ancho fijo: la tarjeta llena su columna. El borde va FUERA de la escala, a tamaño normal, para que
+         caiga en píxeles enteros y se vea nítido; dentro, el contenido crece en proporción (CardScale). -->
+    <Border Padding="{Binding $parent[Window].((vm:MainViewModel)DataContext).CardScale, Converter={StaticResource Scale}, ConverterParameter=12}"
             CornerRadius="8" BorderThickness="1"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
             ToolTip.Tip="{Binding ExePath}">
+    <LayoutTransformControl
+        LayoutTransform="{Binding $parent[Window].((vm:MainViewModel)DataContext).CardScale, Converter={StaticResource Scale}}">
         <StackPanel Spacing="10">
             <StackPanel Spacing="10" Classes.notfound="{Binding IsNotFound}">
                 <!-- Icono guardado del juego -->
@@ -38,7 +43,7 @@
                 <!-- Mando genérico si el juego no tiene icono -->
                 <Viewbox Width="64" Height="64" HorizontalAlignment="Center" IsVisible="{Binding !HasIcon}">
                     <Canvas Width="24" Height="24">
-                        <Path Fill="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                        <Path Fill="{DynamicResource AppSecondaryTextBrush}"
                               Data="M6,9 H18 A4,4 0 0 1 22,13 V15 A3,3 0 0 1 16,16 H8 A3,3 0 0 1 2,15 V13 A4,4 0 0 1 6,9 Z M7,11 V12 H6 V13 H7 V14 H8 V13 H9 V12 H8 V11 Z" />
                     </Canvas>
                 </Viewbox>
@@ -70,5 +75,6 @@
                        Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap"
                        IsVisible="{Binding HasStatusText}" />
         </StackPanel>
+    </LayoutTransformControl>
     </Border>
 </UserControl>
