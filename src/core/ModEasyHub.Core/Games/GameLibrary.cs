@@ -1,5 +1,6 @@
 using ModEasyHub.Core.Icons;
 using ModEasyHub.Core.IO;
+using ModEasyHub.Core.Mods;
 using ModEasyHub.Core.Repos;
 using ModEasyHub.Core.Storage;
 
@@ -158,6 +159,102 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem, IIcon
     /// <summary>Juegos vinculados a ese repo (sin distinguir mayúsculas).</summary>
     public IReadOnlyList<Game> GamesUsingRepo(RepoRef repo) =>
         _games.Where(g => repo.Equals(g.Repo)).ToList();
+
+    /// <summary>
+    /// Repos de la lista (en su orden) cuya última release, según el registro, tiene paquete para el juego
+    /// (uno o varios zips: un paquete ambiguo también cuenta). Vacío si el juego no está en la lista.
+    /// </summary>
+    public IReadOnlyList<RepoRef> CandidateRepos(Guid gameId, RepoRegistry registry)
+    {
+        var game = _games.FirstOrDefault(g => g.Id == gameId);
+        return game is null ? [] : CandidatesFor(game, registry);
+    }
+
+    /// <summary>
+    /// Aplica lo que se sabe de los repos, sin red:
+    /// 1. Un juego sin repo con un único candidato queda asignado a él. Una asignación existente nunca cambia.
+    /// 2. Si la release nueva trae para el juego un zip con el mismo hash que el instalado, se apunta esa
+    ///    release como instalada (no hay nada que descargar).
+    /// Guarda una vez si cambió algo y devuelve si cambió. Si el guardado falla, el cambio se queda en memoria
+    /// y se guarda en la siguiente operación. No hace nada si la última carga falló.
+    /// </summary>
+    public bool ApplyRegistry(RepoRegistry registry)
+    {
+        if (_loadFailed)
+            return false;
+
+        var changed = false;
+        for (var i = 0; i < _games.Count; i++)
+        {
+            var game = _games[i];
+
+            if (game.Repo is null)
+            {
+                var candidates = CandidatesFor(game, registry);
+                if (candidates.Count == 1)
+                    game = game with { Repo = candidates[0] };
+            }
+
+            if (game.Repo is not null
+                && game.Installed is { } installed
+                && registry.Get(game.Repo) is { } entry
+                && entry.Release.Id != installed.ReleaseId
+                && PackageMatcher.Match(entry.Release, game.ExeFileName) is { Kind: MatchKind.One, Asset.Digest: { } digest }
+                && string.Equals(digest, installed.Digest, StringComparison.Ordinal))
+                game = game with { Installed = installed with { ReleaseId = entry.Release.Id, Tag = entry.Release.Tag } };
+
+            if (game != _games[i])
+            {
+                _games[i] = game;
+                changed = true;
+            }
+        }
+
+        if (changed)
+            TrySave();
+        return changed;
+    }
+
+    /// <summary>
+    /// Asigna al juego un repo de la lista y guarda. No toca la versión instalada.
+    /// Se rechaza si la última carga falló, si el juego no está o si el repo no está en la lista.
+    /// </summary>
+    public OperationResult SetRepo(Guid gameId, RepoRef repo)
+    {
+        if (_loadFailed)
+            return OperationResult.Failure(GameLibraryError.LoadFailed);
+
+        var index = _games.FindIndex(g => g.Id == gameId);
+        if (index < 0)
+            return OperationResult.Failure(GameLibraryError.GameNotInList);
+
+        var listed = _repos.IndexOf(repo);
+        if (listed < 0)
+            return OperationResult.Failure(GameLibraryError.RepoNotInList);
+
+        _games[index] = _games[index] with { Repo = _repos[listed] };
+        return Persist(_games[index]);
+    }
+
+    /// <summary>Apunta el paquete instalado en el juego y guarda. Se rechaza si la última carga falló o el juego no está.</summary>
+    public OperationResult MarkInstalled(Guid gameId, InstalledPackage package)
+    {
+        if (_loadFailed)
+            return OperationResult.Failure(GameLibraryError.LoadFailed);
+
+        var index = _games.FindIndex(g => g.Id == gameId);
+        if (index < 0)
+            return OperationResult.Failure(GameLibraryError.GameNotInList);
+
+        _games[index] = _games[index] with { Installed = package };
+        return Persist(_games[index]);
+    }
+
+    private List<RepoRef> CandidatesFor(Game game, RepoRegistry registry) =>
+        _repos
+            .Where(r => registry.Get(r) is { } entry
+                        && PackageMatcher.Match(entry.Release, game.ExeFileName).Kind != MatchKind.None)
+            .ToList();
 
     /// <summary>
     /// Guarda la lista completa. Si falla, el cambio se mantiene en memoria y se devuelve SaveFailed
