@@ -124,4 +124,25 @@ public sealed class RepositoriesViewModelTests
         Assert.Equal([Modpacks], vm.Repos);
         Assert.Equal(savesBefore, _store.SaveCalls);
     }
+
+    [Fact]
+    public async Task RemoveRepo_UsedByGames_MessageListsGameNames()
+    {
+        var alpha = Game.FromExePath(TestPaths.Exe("Alpha")) with { Repo = Modpacks };
+        var beta = Game.FromExePath(TestPaths.Exe("Beta")) with { Repo = Modpacks };
+        var gamma = Game.FromExePath(TestPaths.Exe("Gamma"));
+        _store.Games.AddRange([alpha, beta, gamma]);
+        _store.Repos.Add(Modpacks);
+        _library.Load();
+        var vm = CreateVm();
+
+        await vm.RemoveRepoCommand.ExecuteAsync(Modpacks);
+
+        Assert.Equal(
+            "Remove DevsilonV/modpacks?\n" +
+            "These games will be left without a repository (their installed mods are not touched):\n" +
+            "• Alpha\n" +
+            "• Beta",
+            _dialogs.LastConfirmMessage);
+    }
 }

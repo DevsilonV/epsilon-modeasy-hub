@@ -62,10 +62,12 @@ public sealed partial class RepositoriesViewModel : ObservableObject
     [RelayCommand]
     private async Task RemoveRepoAsync(RepoRef repo)
     {
-        var confirmed = await _dialogs.ConfirmAsync(
-            Strings.RemoveRepoConfirmTitle,
-            string.Format(Strings.RemoveRepoConfirmMessage, repo),
-            Strings.RemoveButton);
+        // Si hay juegos que lo usan, el aviso los nombra, uno por línea: se quedarán sin repo.
+        var users = _library.GamesUsingRepo(repo);
+        var message = users.Count == 0
+            ? string.Format(Strings.RemoveRepoConfirmMessage, repo)
+            : string.Format(Strings.RemoveRepoUsedConfirmMessage, repo, string.Join("\n", users.Select(g => "• " + g.Name)));
+        var confirmed = await _dialogs.ConfirmAsync(Strings.RemoveRepoConfirmTitle, message, Strings.RemoveButton);
         if (!confirmed)
             return;
 

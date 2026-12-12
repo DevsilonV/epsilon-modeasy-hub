@@ -9,7 +9,7 @@
     </UserControl.Resources>
     <UserControl.Styles>
         <!-- Juego no encontrado: icono y nombre atenuados, texto en rojo suave -->
-        <Style Selector="StackPanel.notfound">
+        <Style Selector="StackPanel.notfound, TextBlock.notfound">
             <Setter Property="Opacity" Value="0.5" />
         </Style>
         <Style Selector="TextBlock.notfoundlabel">
@@ -42,17 +42,33 @@
                               Data="M6,9 H18 A4,4 0 0 1 22,13 V15 A3,3 0 0 1 16,16 H8 A3,3 0 0 1 2,15 V13 A4,4 0 0 1 6,9 Z M7,11 V12 H6 V13 H7 V14 H8 V13 H9 V12 H8 V11 Z" />
                     </Canvas>
                 </Viewbox>
-                <TextBlock Text="{Binding Name}" TextAlignment="Center"
-                           TextTrimming="CharacterEllipsis" MaxLines="1" />
             </StackPanel>
+            <!-- Nombre con el menú de la tarjeta al lado: cambiar de repo y quitar el juego -->
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes.notfound="{Binding IsNotFound}"
+                           Text="{Binding Name}" TextAlignment="Center" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" MaxLines="1" />
+                <Button Grid.Column="1" Content="⋮" Padding="6,2" Margin="4,0,0,0"
+                        VerticalAlignment="Center"
+                        Background="Transparent" BorderThickness="0"
+                        ToolTip.Tip="{Binding MoreOptionsTooltip}">
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Header="{Binding ChangeRepoText}"
+                                      Command="{Binding ChangeRepoCommand}"
+                                      CommandParameter="{Binding}" />
+                            <MenuItem Header="{Binding RemoveText}"
+                                      Command="{Binding RemoveCommand}"
+                                      CommandParameter="{Binding}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
             <TextBlock Classes="notfoundlabel" Text="{Binding NotFoundText}" TextAlignment="Center"
                        IsVisible="{Binding IsNotFound}" />
             <TextBlock Classes="status" Classes.warning="{Binding IsStatusWarning}"
                        Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap"
                        IsVisible="{Binding HasStatusText}" />
-            <Button Content="{Binding RemoveText}" HorizontalAlignment="Center"
-                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveGameCommand}"
-                    CommandParameter="{Binding}" />
         </StackPanel>
     </Border>
 </UserControl>

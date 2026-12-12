@@ -51,4 +51,10 @@ public static class Strings
     public static string StatusNotInstalled => Get(nameof(StatusNotInstalled));
     public static string StatusUpdateAvailable => Get(nameof(StatusUpdateAvailable));
     public static string StatusUpToDate => Get(nameof(StatusUpToDate));
+    public static string ChangeRepoMenuItem => Get(nameof(ChangeRepoMenuItem));
+    public static string PickRepoTitle => Get(nameof(PickRepoTitle));
+    public static string NoCandidateReposMessage => Get(nameof(NoCandidateReposMessage));
+    public static string RemoveRepoUsedConfirmMessage => Get(nameof(RemoveRepoUsedConfirmMessage));
+    public static string MoreOptionsTooltip => Get(nameof(MoreOptionsTooltip));
+    public static string CheckForUpdatesButton => Get(nameof(CheckForUpdatesButton));
 }

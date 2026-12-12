@@ -22,6 +22,7 @@ public sealed partial class MainViewModel(
 
     /// <summary>Hay una comprobación de repos en marcha: las tarjetas dicen "Checking…". La interfaz sigue usable.</summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
     private bool _isChecking;
 
     /// <summary>Falso hasta que se carga la lista, para no parpadear el estado vacío.</summary>
@@ -35,6 +36,8 @@ public sealed partial class MainViewModel(
     [NotifyCanExecuteChangedFor(nameof(AddGameCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveGameCommand))]
     [NotifyCanExecuteChangedFor(nameof(ManageRepositoriesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChangeRepoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
     private bool _isLoadFailed;
 
     public ObservableCollection<GameCardViewModel> Games { get; } = [];
@@ -46,6 +49,8 @@ public sealed partial class MainViewModel(
     public string EmptyStateText => Strings.EmptyState;
 
     public string ManageRepositoriesText => Strings.ManageRepositoriesButton;
+
+    public string CheckForUpdatesText => Strings.CheckForUpdatesButton;
 
     /// <summary>Cuadrícula y botón de cabecera: ni con la lista vacía ni con la carga fallida.</summary>
     public bool ShowGames => !IsEmpty && !IsLoadFailed;
@@ -144,7 +149,40 @@ public sealed partial class MainViewModel(
         repositories.RepoAdded += repo => _ = CheckAsync([repo]);
         await dialogs.ShowRepositoriesAsync(repositories);
 
-        // Quitar un repo deja sin repo a sus juegos: las tarjetas se rehacen al cerrar.
+        // Quitar un repo deja sin repo a sus juegos: al cerrar, los que tengan un único candidato
+        // se reasignan (sin red) y las tarjetas se rehacen.
+        library.ApplyRegistry(registry);
+        Refresh();
+    }
+
+    private bool CanCheckForUpdates() => !IsLoadFailed && !IsChecking;
+
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
+    private Task CheckForUpdatesAsync() => CheckAsync();
+
+    /// <summary>
+    /// "Change repository…" de la tarjeta: el selector solo ofrece los repos con paquete para el juego.
+    /// Sin ninguno, avisa y no abre el selector. Elegir el mismo repo o cancelar no cambia nada.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanModify))]
+    private async Task ChangeRepoAsync(GameCardViewModel card)
+    {
+        var options = library.CandidateRepos(card.Id, registry);
+        if (options.Count == 0)
+        {
+            await dialogs.ShowMessageAsync(Strings.InfoTitle, Strings.NoCandidateReposMessage);
+            return;
+        }
+
+        var picked = await dialogs.PickRepoAsync(card.Name, options, card.Repo);
+        if (picked is null || picked.Equals(card.Repo))
+            return;
+
+        var result = library.SetRepo(card.Id, picked);
+        if (!result.IsSuccess)
+            await dialogs.ShowMessageAsync(Strings.ErrorTitle, ErrorMessages.For(result.Error!.Value));
+
+        // También tras un fallo: con SaveFailed el cambio queda en memoria y debe verse.
         Refresh();
     }
 
@@ -152,7 +190,11 @@ public sealed partial class MainViewModel(
     {
         Games.Clear();
         foreach (var item in library.GetGames())
-            Games.Add(new GameCardViewModel(item, Evaluate(item), IsChecking));
+            Games.Add(new GameCardViewModel(item, Evaluate(item), IsChecking)
+            {
+                ChangeRepoCommand = ChangeRepoCommand,
+                RemoveCommand = RemoveGameCommand
+            });
         IsEmpty = Games.Count == 0 && !IsLoadFailed;
     }
 

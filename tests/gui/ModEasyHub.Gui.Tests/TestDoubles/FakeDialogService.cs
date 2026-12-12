@@ -1,3 +1,4 @@
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Gui.Services;
 using ModEasyHub.Gui.ViewModels;
 
@@ -49,5 +50,16 @@ public sealed class FakeDialogService : IDialogService
         RepositoriesShown.Add(vm);
         if (WhileRepositoriesOpen is not null)
             await WhileRepositoriesOpen(vm);
+    }
+
+    /// <summary>Repo que "elige" el usuario en el selector; null = cancelar.</summary>
+    public RepoRef? RepoToPick { get; set; }
+
+    public List<(string GameName, IReadOnlyList<RepoRef> Options, RepoRef? Current)> RepoPicks { get; } = [];
+
+    public Task<RepoRef?> PickRepoAsync(string gameName, IReadOnlyList<RepoRef> options, RepoRef? current)
+    {
+        RepoPicks.Add((gameName, options, current));
+        return Task.FromResult(RepoToPick);
     }
 }

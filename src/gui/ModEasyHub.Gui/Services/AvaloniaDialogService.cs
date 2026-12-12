@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Gui.Resources;
 using ModEasyHub.Gui.ViewModels;
 using ModEasyHub.Gui.Views;
@@ -50,4 +51,8 @@ public sealed class AvaloniaDialogService(Window mainWindow) : IDialogService
             _owners.Pop();
         }
     }
+
+    public Task<RepoRef?> PickRepoAsync(string gameName, IReadOnlyList<RepoRef> options, RepoRef? current) =>
+        new RepoPickerWindow { DataContext = new RepoPickerViewModel(gameName, options, current) }
+            .ShowDialog<RepoRef?>(Owner);
 }

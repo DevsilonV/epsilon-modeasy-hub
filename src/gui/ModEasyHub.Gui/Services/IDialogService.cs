@@ -1,3 +1,4 @@
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Gui.ViewModels;
 
 namespace ModEasyHub.Gui.Services;
@@ -16,4 +17,10 @@ public interface IDialogService
 
     /// <summary>Abre la ventana modal "Manage repositories" y vuelve cuando se cierra.</summary>
     Task ShowRepositoriesAsync(RepositoriesViewModel vm);
+
+    /// <summary>
+    /// Abre el selector de repo para un juego, con <paramref name="options"/> como únicas opciones.
+    /// Devuelve el elegido, o <c>null</c> si se cancela.
+    /// </summary>
+    Task<RepoRef?> PickRepoAsync(string gameName, IReadOnlyList<RepoRef> options, RepoRef? current);
 }

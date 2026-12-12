@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+        xmlns:repos="using:ModEasyHub.Core.Repos"
+        x:Class="ModEasyHub.Gui.Views.RepoPickerWindow"
+        x:DataType="vm:RepoPickerViewModel"
+        Title="{Binding Title}"
+        Width="420" Height="300" MinWidth="320" MinHeight="220"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid RowDefinitions="*,Auto" Margin="24">
+        <!-- Doble clic en un repo equivale a OK -->
+        <ListBox x:Name="RepoList" Grid.Row="0"
+                 ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="repos:RepoRef">
+                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="1" Margin="0,16,0,0" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Spacing="8">
+            <Button x:Name="OkButton" MinWidth="80" HorizontalContentAlignment="Center"
+                    Content="{Binding OkText}" IsEnabled="{Binding CanConfirm}" IsDefault="True" />
+            <Button x:Name="CancelButton" MinWidth="80" HorizontalContentAlignment="Center"
+                    Content="{Binding CancelText}" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

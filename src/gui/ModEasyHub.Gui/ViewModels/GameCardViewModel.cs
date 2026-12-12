@@ -1,5 +1,7 @@
+using System.Windows.Input;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Mods;
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Gui.Resources;
 
 namespace ModEasyHub.Gui.ViewModels;
@@ -24,6 +26,21 @@ public sealed class GameCardViewModel(GameItem item, ModStatusInfo status, bool 
     public Guid Id => item.Game.Id;
 
     public string Name => item.Game.Name;
+
+    /// <summary>Repo asignado al juego, o null.</summary>
+    public RepoRef? Repo => item.Game.Repo;
+
+    /// <summary>
+    /// Comandos de MainViewModel para el menú "⋮" (reciben la tarjeta como parámetro). Van en la tarjeta porque
+    /// el menú se abre en un popup aparte, donde una vinculación a la ventana (<c>$parent[Window]</c>) puede no resolverse.
+    /// </summary>
+    public ICommand? ChangeRepoCommand { get; init; }
+
+    public ICommand? RemoveCommand { get; init; }
+
+    public string ChangeRepoText => Strings.ChangeRepoMenuItem;
+
+    public string MoreOptionsTooltip => Strings.MoreOptionsTooltip;
 
     /// <summary>Ruta completa del .exe; se muestra como tooltip.</summary>
     public string ExePath => item.Game.ExePath;
