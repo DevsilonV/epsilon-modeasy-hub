@@ -97,8 +97,28 @@ public sealed class RepoPickerTests : IDisposable
     }
 
     [Fact]
-    public async Task ChangeRepo_NoCandidates_ShowsMessageWithoutPicker()
+    public async Task ChangeRepo_NoCandidates_IsDisabled()
     {
+        Publish(Modpacks, "Beta.zip");
+        await _vm.InitializeAsync();
+
+        Assert.False(_vm.ChangeRepoCommand.CanExecute(Alpha));
+    }
+
+    [Fact]
+    public async Task ChangeRepo_WithCandidate_IsEnabled()
+    {
+        Publish(Modpacks, "Alpha.zip");
+        await _vm.InitializeAsync();
+
+        Assert.True(_vm.ChangeRepoCommand.CanExecute(Alpha));
+    }
+
+    [Fact]
+    public async Task ChangeRepo_NoCandidates_IfRunAnyway_ShowsMessageWithoutPicker()
+    {
+        // Red de seguridad: la opción sale desactivada, pero si se ejecutara igualmente (la lista cambia justo
+        // al pulsar), avisa en vez de abrir un selector vacío.
         Publish(Modpacks, "Beta.zip");
         await _vm.InitializeAsync();
 
@@ -161,6 +181,7 @@ public sealed class RepoPickerTests : IDisposable
     public async Task ChangeRepo_AfterAddingFirstRepo_CanExecute()
     {
         _store.Repos.Clear();
+        Publish(Modpacks, "Alpha.zip");
         await _vm.InitializeAsync();
         var raised = false;
         _vm.ChangeRepoCommand.CanExecuteChanged += (_, _) => raised = true;
@@ -181,7 +202,9 @@ public sealed class RepoPickerTests : IDisposable
     {
         _store.Repos.Clear();
         _store.Repos.Add(Modpacks);
+        Publish(Modpacks, "Alpha.zip");
         await _vm.InitializeAsync();
+        Assert.True(_vm.ChangeRepoCommand.CanExecute(Alpha));
         _dialogs.ConfirmResult = true;
         _dialogs.WhileRepositoriesOpen = repos => repos.RemoveRepoCommand.ExecuteAsync(Modpacks);
 

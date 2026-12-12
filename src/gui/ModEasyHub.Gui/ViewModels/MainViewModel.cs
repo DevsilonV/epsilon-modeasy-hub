@@ -183,10 +183,14 @@ public sealed partial class MainViewModel(
 
     /// <summary>
     /// "Change repository…" de la tarjeta: el selector solo ofrece los repos con paquete para el juego.
-    /// Sin ninguno, avisa y no abre el selector. Elegir el mismo repo o cancelar no cambia nada.
+    /// Sin ninguno la opción está desactivada; si aun así se ejecuta (red de seguridad), avisa y no abre el selector. Elegir el mismo repo o cancelar no cambia nada.
     /// </summary>
-    /// <summary>Sin ningún repo en la lista no hay nada que elegir: la opción sale desactivada.</summary>
-    private bool CanChangeRepo() => CanModify() && library.GetRepos().Count > 0;
+    /// <summary>
+    /// Si ningún repo de la lista tiene paquete para ese juego (también con la lista vacía), no hay nada que elegir:
+    /// la opción sale desactivada en su tarjeta.
+    /// </summary>
+    private bool CanChangeRepo(GameCardViewModel? card) =>
+        CanModify() && card is not null && library.CandidateRepos(card.Id, registry).Count > 0;
 
     [RelayCommand(CanExecute = nameof(CanChangeRepo))]
     private async Task ChangeRepoAsync(GameCardViewModel card)
@@ -220,7 +224,7 @@ public sealed partial class MainViewModel(
                 RemoveCommand = RemoveGameCommand
             });
         IsEmpty = Games.Count == 0 && !IsLoadFailed;
-        // La lista de repos puede haber cambiado (carga, ventana de repos).
+        // Los repos con paquete para cada juego pueden haber cambiado (carga, comprobación, ventana de repos).
         ChangeRepoCommand.NotifyCanExecuteChanged();
     }
 
