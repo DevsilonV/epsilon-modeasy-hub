@@ -184,7 +184,7 @@ Hoy, domingo, decidí acabar la interfaz *v1* y añadir un detalle a ésta: los 
 Estado: 
 - **V1 del proyecto finalizada**. En la V2, se añade la funcionalidad de "añadir mods", y en la V3 se añaden los agentes
 - He dejado la decoración para más adelante
-- Archivos actualizados:
+- Archivos de documentación actualizados:
 > Éste
 
 <br><br>
@@ -206,3 +206,38 @@ He pasado el primer resumen (los hago en `markdown`) del libro "Agentic AI Playb
 He subido otros dos documentos resumen de libros en formato `markdown` y `PDF` en `docs/` 
 
 ## No hay cambios en el proyecto hoy
+
+<br><br>
+
+# 09/12/2026
+
+# **Temática de la clase**
+
+Clase taller
+
+Hice el documento de implementación de la V2 del proyecto. Puse los iconos reales automáticos a los juegos añadidos y creé las estructuras para las referencias a los repositorios de github y actualicé `games.json` a su versión compatible con la v2
+
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado:
+- Dicho arriba
+- Archivos de documentación actualizados:
+> Éste (los de implementación aún no los he subido)
+
+<br><br>
+
+# 12/12/2026
+
+# **No es dia de clase**
+
+Avance de la v2 del proyecto: ya se pueden añadir repositorios, comprobar los paquetes en release, mostrar el estado de actualización...
+También hice algunos arreglos visuales a la interfaz
+
+## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
+
+Estado: 
+- Dicho arriba
+- Archivos de documentación actualizados:
+> Éste
+
+<br><br>
