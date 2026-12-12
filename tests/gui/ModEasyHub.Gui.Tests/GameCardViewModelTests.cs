@@ -1,4 +1,5 @@
 using ModEasyHub.Core.Games;
+using ModEasyHub.Core.Mods;
 using ModEasyHub.Gui.Tests.TestDoubles;
 using ModEasyHub.Gui.ViewModels;
 
@@ -6,12 +7,15 @@ namespace ModEasyHub.Gui.Tests;
 
 public sealed class GameCardViewModelTests
 {
+    private static GameCardViewModel Card(GameItem item) =>
+        new(item, new ModStatusInfo(ModState.NoRepoWithPackage, null, null), isChecking: false);
+
     [Fact]
     public void ExposesGameData()
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found));
+        var vm = Card(new GameItem(g, GameStatus.Found));
 
         Assert.Equal(g.Id, vm.Id);
         Assert.Equal("Alpha", vm.Name);
@@ -23,7 +27,7 @@ public sealed class GameCardViewModelTests
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found));
+        var vm = Card(new GameItem(g, GameStatus.Found));
 
         Assert.Equal("Remove", vm.RemoveText);
     }
@@ -33,8 +37,8 @@ public sealed class GameCardViewModelTests
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        Assert.True(new GameCardViewModel(new GameItem(g, GameStatus.NotFound)).IsNotFound);
-        Assert.False(new GameCardViewModel(new GameItem(g, GameStatus.Found)).IsNotFound);
+        Assert.True(Card(new GameItem(g, GameStatus.NotFound)).IsNotFound);
+        Assert.False(Card(new GameItem(g, GameStatus.Found)).IsNotFound);
     }
 
     [Fact]
@@ -42,7 +46,7 @@ public sealed class GameCardViewModelTests
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        var vm = new GameCardViewModel(new GameItem(g, GameStatus.NotFound));
+        var vm = Card(new GameItem(g, GameStatus.NotFound));
 
         Assert.Equal("Not found", vm.NotFoundText);
     }
@@ -52,7 +56,7 @@ public sealed class GameCardViewModelTests
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found, "/icons/alpha.png"));
+        var vm = Card(new GameItem(g, GameStatus.Found, "/icons/alpha.png"));
 
         Assert.Equal("/icons/alpha.png", vm.IconPath);
         Assert.True(vm.HasIcon);
@@ -63,7 +67,7 @@ public sealed class GameCardViewModelTests
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        var vm = new GameCardViewModel(new GameItem(g, GameStatus.Found));
+        var vm = Card(new GameItem(g, GameStatus.Found));
 
         Assert.Null(vm.IconPath);
         Assert.False(vm.HasIcon);
@@ -74,7 +78,7 @@ public sealed class GameCardViewModelTests
     {
         var g = Game.FromExePath(TestPaths.Exe("Alpha"));
 
-        var vm = new GameCardViewModel(new GameItem(g, GameStatus.NotFound, "/icons/alpha.png"));
+        var vm = Card(new GameItem(g, GameStatus.NotFound, "/icons/alpha.png"));
 
         Assert.True(vm.IsNotFound);
         Assert.True(vm.HasIcon);

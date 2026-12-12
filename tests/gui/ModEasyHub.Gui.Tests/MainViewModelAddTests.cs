@@ -6,8 +6,9 @@ using ModEasyHub.Gui.ViewModels;
 
 namespace ModEasyHub.Gui.Tests;
 
-public sealed class MainViewModelAddTests
+public sealed class MainViewModelAddTests : IDisposable
 {
+    private readonly TestChecking _checking = new();
     private readonly InMemoryGamesStore _store = new();
     private readonly FakeFileSystem _fs = new();
     private readonly FakeDialogService _dialogs = new();
@@ -15,8 +16,10 @@ public sealed class MainViewModelAddTests
 
     public MainViewModelAddTests()
     {
-        _vm = new MainViewModel(new GameLibrary(_store, _fs), _dialogs);
+        _vm = _checking.CreateViewModel(new GameLibrary(_store, _fs), _dialogs);
     }
+
+    public void Dispose() => _checking.Dispose();
 
     [Fact]
     public async Task AddGame_ValidExe_AppearsInGamesAndIsNotEmpty()
@@ -43,7 +46,7 @@ public sealed class MainViewModelAddTests
             var gamesFile = Path.Combine(dir.FullName, "games.json");
 
             MainViewModel NewVm(FakeDialogService dialogs) =>
-                new(new GameLibrary(new JsonGamesStore(gamesFile), new PhysicalFileSystem()), dialogs);
+                _checking.CreateViewModel(new GameLibrary(new JsonGamesStore(gamesFile), new PhysicalFileSystem()), dialogs);
 
             var vm1 = NewVm(new FakeDialogService { PathToPick = exe });
             await vm1.InitializeAsync();

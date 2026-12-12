@@ -4,8 +4,9 @@ using ModEasyHub.Gui.ViewModels;
 
 namespace ModEasyHub.Gui.Tests;
 
-public sealed class MainViewModelRemoveTests
+public sealed class MainViewModelRemoveTests : IDisposable
 {
+    private readonly TestChecking _checking = new();
     private readonly Game _alpha = Game.FromExePath(TestPaths.Exe("Alpha"));
     private readonly InMemoryGamesStore _store;
     private readonly FakeFileSystem _fs;
@@ -16,8 +17,10 @@ public sealed class MainViewModelRemoveTests
     {
         _store = new InMemoryGamesStore(_alpha);
         _fs = new FakeFileSystem(_alpha.ExePath);
-        _vm = new MainViewModel(new GameLibrary(_store, _fs), _dialogs);
+        _vm = _checking.CreateViewModel(new GameLibrary(_store, _fs), _dialogs);
     }
+
+    public void Dispose() => _checking.Dispose();
 
     [Fact]
     public async Task Remove_Confirmed_RemovesCard_AndShowsEmptyStateWhenLast()

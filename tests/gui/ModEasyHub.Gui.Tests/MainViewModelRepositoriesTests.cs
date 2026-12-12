@@ -4,16 +4,19 @@ using ModEasyHub.Gui.ViewModels;
 
 namespace ModEasyHub.Gui.Tests;
 
-public sealed class MainViewModelRepositoriesTests
+public sealed class MainViewModelRepositoriesTests : IDisposable
 {
+    private readonly TestChecking _checking = new();
     private readonly InMemoryGamesStore _store = new();
     private readonly FakeDialogService _dialogs = new();
     private readonly MainViewModel _vm;
 
     public MainViewModelRepositoriesTests()
     {
-        _vm = new MainViewModel(new GameLibrary(_store, new FakeFileSystem()), _dialogs);
+        _vm = _checking.CreateViewModel(new GameLibrary(_store, new FakeFileSystem()), _dialogs);
     }
+
+    public void Dispose() => _checking.Dispose();
 
     [Fact]
     public async Task ManageRepositories_OpensWindowWithLibraryRepos()

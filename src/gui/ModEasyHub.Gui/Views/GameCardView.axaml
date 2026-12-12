@@ -15,6 +15,14 @@
         <Style Selector="TextBlock.notfoundlabel">
             <Setter Property="Foreground" Value="#E57373" />
         </Style>
+        <!-- Estado de los mods: discreto; los problemas, en ámbar -->
+        <Style Selector="TextBlock.status">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.status.warning">
+            <Setter Property="Foreground" Value="#FFB74D" />
+        </Style>
     </UserControl.Styles>
     <Border Width="140" Margin="6" Padding="12"
             CornerRadius="8" BorderThickness="1"
@@ -39,6 +47,9 @@
             </StackPanel>
             <TextBlock Classes="notfoundlabel" Text="{Binding NotFoundText}" TextAlignment="Center"
                        IsVisible="{Binding IsNotFound}" />
+            <TextBlock Classes="status" Classes.warning="{Binding IsStatusWarning}"
+                       Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap"
+                       IsVisible="{Binding HasStatusText}" />
             <Button Content="{Binding RemoveText}" HorizontalAlignment="Center"
                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveGameCommand}"
                     CommandParameter="{Binding}" />

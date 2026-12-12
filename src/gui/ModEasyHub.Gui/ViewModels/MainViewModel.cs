@@ -2,13 +2,28 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ModEasyHub.Core.Games;
+using ModEasyHub.Core.Mods;
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Gui.Resources;
 using ModEasyHub.Gui.Services;
 
 namespace ModEasyHub.Gui.ViewModels;
 
-public sealed partial class MainViewModel(GameLibrary library, IDialogService dialogs) : ObservableObject
+/// <param name="checker">Comprueba los repos contra GitHub y actualiza <paramref name="registry"/>.</param>
+/// <param name="registry">Lo que se sabe de cada repo (cargado de la caché al arrancar).</param>
+public sealed partial class MainViewModel(
+    GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry) : ObservableObject
 {
+    /// <summary>Resultado de la última comprobación de cada repo (se acumula: una comprobación parcial no borra el resto).</summary>
+    private readonly Dictionary<RepoRef, RepoCheckStatus> _lastCheck = [];
+
+    /// <summary>Comprobaciones en marcha (puede haber más de una: al abrir y al añadir un repo).</summary>
+    private int _checksRunning;
+
+    /// <summary>Hay una comprobación de repos en marcha: las tarjetas dicen "Checking…". La interfaz sigue usable.</summary>
+    [ObservableProperty]
+    private bool _isChecking;
+
     /// <summary>Falso hasta que se carga la lista, para no parpadear el estado vacío.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowGames))]
@@ -39,10 +54,16 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
 
     public string ReloadText => Strings.ReloadButton;
 
-    public Task InitializeAsync() => LoadAsync();
+    /// <summary>Carga la lista y, si la carga no falló, comprueba todos los repos.</summary>
+    public async Task InitializeAsync()
+    {
+        await LoadAsync();
+        if (!IsLoadFailed)
+            await CheckAsync();
+    }
 
     [RelayCommand]
-    private Task ReloadAsync() => LoadAsync();
+    private Task ReloadAsync() => InitializeAsync();
 
     private async Task LoadAsync()
     {
@@ -52,6 +73,32 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
 
         if (outcome == LoadOutcome.RecoveredFromCorruption)
             await dialogs.ShowMessageAsync(Strings.InfoTitle, Strings.CorruptConfigMessage);
+    }
+
+    /// <summary>
+    /// Comprueba <paramref name="repos"/> (null = todos los de la lista), aplica el registro a la biblioteca
+    /// (asignación automática, hash idéntico) y rehace las tarjetas. Los fallos de red no se lanzan: quedan
+    /// en el estado de cada tarjeta.
+    /// </summary>
+    public async Task CheckAsync(IEnumerable<RepoRef>? repos = null)
+    {
+        var toCheck = (repos ?? library.GetRepos()).ToList();
+        _checksRunning++;
+        IsChecking = true;
+        Refresh();
+        try
+        {
+            var statuses = await checker.CheckAsync(toCheck, CancellationToken.None);
+            foreach (var (repo, status) in statuses)
+                _lastCheck[repo] = status;
+        }
+        finally
+        {
+            _checksRunning--;
+            IsChecking = _checksRunning > 0;
+            library.ApplyRegistry(registry);
+            Refresh();
+        }
     }
 
     private bool CanModify() => !IsLoadFailed;
@@ -64,7 +111,9 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
             return;
 
         var result = library.Add(path);
-        if (!result.IsSuccess)
+        if (result.IsSuccess)
+            library.ApplyRegistry(registry); // Sin red: con lo que ya se sabe de los repos.
+        else
             await dialogs.ShowMessageAsync(Strings.ErrorTitle, ErrorMessages.For(result.Error!.Value));
 
         // También tras un fallo: con SaveFailed el juego queda en memoria y debe verse.
@@ -91,6 +140,8 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
     private async Task ManageRepositoriesAsync()
     {
         var repositories = new RepositoriesViewModel(library, dialogs);
+        // Un repo nuevo se comprueba en cuanto se añade, sin esperar a cerrar la ventana.
+        repositories.RepoAdded += repo => _ = CheckAsync([repo]);
         await dialogs.ShowRepositoriesAsync(repositories);
 
         // Quitar un repo deja sin repo a sus juegos: las tarjetas se rehacen al cerrar.
@@ -101,7 +152,16 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
     {
         Games.Clear();
         foreach (var item in library.GetGames())
-            Games.Add(new GameCardViewModel(item));
+            Games.Add(new GameCardViewModel(item, Evaluate(item), IsChecking));
         IsEmpty = Games.Count == 0 && !IsLoadFailed;
+    }
+
+    private ModStatusInfo Evaluate(GameItem item)
+    {
+        var candidates = library.CandidateRepos(item.Game.Id, registry);
+        // El repo cuyo resultado cuenta: el asignado o, sin asignar, el único candidato (ver ModStatus.Evaluate).
+        var repo = item.Game.Repo ?? (candidates.Count == 1 ? candidates[0] : null);
+        RepoCheckStatus? check = repo is not null && _lastCheck.TryGetValue(repo, out var status) ? status : null;
+        return ModStatus.Evaluate(item, candidates, registry, check);
     }
 }

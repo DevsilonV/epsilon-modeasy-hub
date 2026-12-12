@@ -36,4 +36,13 @@
   <data name="ErrorInvalidRepoUrl" xml:space="preserve"><value>That isn't a GitHub repository link. It should look like https://github.com/owner/repo.</value></data>
   <data name="ErrorRepoAlreadyAdded" xml:space="preserve"><value>That repository is already in the list.</value></data>
   <data name="ErrorRepoNotInList" xml:space="preserve"><value>That repository is no longer in the list.</value></data>
+  <data name="CheckingText" xml:space="preserve"><value>Checking…</value></data>
+  <data name="StatusNoRepo" xml:space="preserve"><value>No repository with mods</value></data>
+  <data name="StatusChooseRepo" xml:space="preserve"><value>Several repositories: choose one</value></data>
+  <data name="StatusCheckFailed" xml:space="preserve"><value>Couldn't check for updates</value></data>
+  <data name="StatusNoPackage" xml:space="preserve"><value>No package for this game</value></data>
+  <data name="StatusAmbiguous" xml:space="preserve"><value>Package error: duplicated zip in the release</value></data>
+  <data name="StatusNotInstalled" xml:space="preserve"><value>Mods available</value></data>
+  <data name="StatusUpdateAvailable" xml:space="preserve"><value>Update available ({0})</value></data>
+  <data name="StatusUpToDate" xml:space="preserve"><value>Up to date ({0})</value></data>
 </root>

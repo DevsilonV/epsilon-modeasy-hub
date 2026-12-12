@@ -4,10 +4,14 @@ using ModEasyHub.Gui.ViewModels;
 
 namespace ModEasyHub.Gui.Tests;
 
-public sealed class MainViewModelLoadTests
+public sealed class MainViewModelLoadTests : IDisposable
 {
-    private static MainViewModel Create(InMemoryGamesStore store, FakeFileSystem fs, FakeDialogService? dialogs = null) =>
-        new(new GameLibrary(store, fs), dialogs ?? new FakeDialogService());
+    private readonly TestChecking _checking = new();
+
+    public void Dispose() => _checking.Dispose();
+
+    private MainViewModel Create(InMemoryGamesStore store, FakeFileSystem fs, FakeDialogService? dialogs = null) =>
+        _checking.CreateViewModel(new GameLibrary(store, fs), dialogs ?? new FakeDialogService());
 
     [Fact]
     public async Task Initialize_NoGames_IsEmptyTrue()

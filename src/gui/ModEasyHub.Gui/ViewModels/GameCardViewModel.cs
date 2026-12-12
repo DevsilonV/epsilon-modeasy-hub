@@ -1,10 +1,26 @@
 using ModEasyHub.Core.Games;
+using ModEasyHub.Core.Mods;
 using ModEasyHub.Gui.Resources;
 
 namespace ModEasyHub.Gui.ViewModels;
 
-public sealed class GameCardViewModel(GameItem item)
+/// <param name="isChecking">Hay una comprobación de repos en marcha: la tarjeta dice "Checking…" en vez del estado.</param>
+public sealed class GameCardViewModel(GameItem item, ModStatusInfo status, bool isChecking)
 {
+    public ModStatusInfo Status => status;
+
+    /// <summary>Estado de los mods. Vacío si el .exe no se encuentra (ya lo dice <see cref="NotFoundText"/>).</summary>
+    public string StatusText =>
+        status.State == ModState.ExeNotFound ? string.Empty
+        : isChecking ? Strings.CheckingText
+        : ModStatusTexts.For(status);
+
+    public bool HasStatusText => StatusText.Length > 0;
+
+    /// <summary>Estados que indican un problema: se muestran resaltados.</summary>
+    public bool IsStatusWarning =>
+        !isChecking && status.State is ModState.CheckFailed or ModState.AmbiguousPackage;
+
     public Guid Id => item.Game.Id;
 
     public string Name => item.Game.Name;

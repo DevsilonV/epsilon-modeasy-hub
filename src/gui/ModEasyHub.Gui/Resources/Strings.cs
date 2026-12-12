@@ -42,4 +42,13 @@ public static class Strings
     public static string ErrorInvalidRepoUrl => Get(nameof(ErrorInvalidRepoUrl));
     public static string ErrorRepoAlreadyAdded => Get(nameof(ErrorRepoAlreadyAdded));
     public static string ErrorRepoNotInList => Get(nameof(ErrorRepoNotInList));
+    public static string CheckingText => Get(nameof(CheckingText));
+    public static string StatusNoRepo => Get(nameof(StatusNoRepo));
+    public static string StatusChooseRepo => Get(nameof(StatusChooseRepo));
+    public static string StatusCheckFailed => Get(nameof(StatusCheckFailed));
+    public static string StatusNoPackage => Get(nameof(StatusNoPackage));
+    public static string StatusAmbiguous => Get(nameof(StatusAmbiguous));
+    public static string StatusNotInstalled => Get(nameof(StatusNotInstalled));
+    public static string StatusUpdateAvailable => Get(nameof(StatusUpdateAvailable));
+    public static string StatusUpToDate => Get(nameof(StatusUpToDate));
 }
