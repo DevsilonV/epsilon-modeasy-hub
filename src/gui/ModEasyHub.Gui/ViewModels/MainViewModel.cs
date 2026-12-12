@@ -19,6 +19,7 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
     [NotifyPropertyChangedFor(nameof(ShowGames))]
     [NotifyCanExecuteChangedFor(nameof(AddGameCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveGameCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ManageRepositoriesCommand))]
     private bool _isLoadFailed;
 
     public ObservableCollection<GameCardViewModel> Games { get; } = [];
@@ -28,6 +29,8 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
     public string AddGameText => Strings.AddGameButton;
 
     public string EmptyStateText => Strings.EmptyState;
+
+    public string ManageRepositoriesText => Strings.ManageRepositoriesButton;
 
     /// <summary>Cuadrícula y botón de cabecera: ni con la lista vacía ni con la carga fallida.</summary>
     public bool ShowGames => !IsEmpty && !IsLoadFailed;
@@ -81,6 +84,16 @@ public sealed partial class MainViewModel(GameLibrary library, IDialogService di
             await dialogs.ShowMessageAsync(Strings.ErrorTitle, ErrorMessages.For(result.Error!.Value));
 
         // También tras un fallo: con SaveFailed el juego ya salió de la lista en memoria.
+        Refresh();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanModify))]
+    private async Task ManageRepositoriesAsync()
+    {
+        var repositories = new RepositoriesViewModel(library, dialogs);
+        await dialogs.ShowRepositoriesAsync(repositories);
+
+        // Quitar un repo deja sin repo a sus juegos: las tarjetas se rehacen al cerrar.
         Refresh();
     }
 

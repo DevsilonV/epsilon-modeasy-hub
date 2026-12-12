@@ -1,15 +1,22 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using ModEasyHub.Gui.Resources;
+using ModEasyHub.Gui.ViewModels;
 using ModEasyHub.Gui.Views;
 
 namespace ModEasyHub.Gui.Services;
 
-public sealed class AvaloniaDialogService(Window owner) : IDialogService
+public sealed class AvaloniaDialogService(Window mainWindow) : IDialogService
 {
+    // Ventanas modales abiertas por este servicio: los avisos salen sobre la de más arriba,
+    // no detrás de ella sobre la ventana principal.
+    private readonly Stack<Window> _owners = new([mainWindow]);
+
+    private Window Owner => _owners.Peek();
+
     public async Task<string?> PickExeAsync()
     {
-        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        var files = await Owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = Strings.PickExeTitle,
             AllowMultiple = false,
@@ -24,8 +31,23 @@ public sealed class AvaloniaDialogService(Window owner) : IDialogService
     }
 
     public Task ShowMessageAsync(string title, string message) =>
-        new MessageDialog(title, message).ShowDialog(owner);
+        new MessageDialog(title, message).ShowDialog(Owner);
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
-        await MessageDialog.CreateConfirm(title, message, confirmText).ShowDialog<bool>(owner);
+        await MessageDialog.CreateConfirm(title, message, confirmText).ShowDialog<bool>(Owner);
+
+    public async Task ShowRepositoriesAsync(RepositoriesViewModel vm)
+    {
+        var window = new RepositoriesWindow { DataContext = vm };
+        var owner = Owner;
+        _owners.Push(window);
+        try
+        {
+            await window.ShowDialog(owner);
+        }
+        finally
+        {
+            _owners.Pop();
+        }
+    }
 }

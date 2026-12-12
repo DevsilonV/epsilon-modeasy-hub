@@ -1,4 +1,5 @@
 using ModEasyHub.Gui.Services;
+using ModEasyHub.Gui.ViewModels;
 
 namespace ModEasyHub.Gui.Tests.TestDoubles;
 
@@ -36,5 +37,17 @@ public sealed class FakeDialogService : IDialogService
     {
         PickCalls++;
         return PickGate?.Task ?? Task.FromResult(PathToPick);
+    }
+
+    public List<RepositoriesViewModel> RepositoriesShown { get; } = [];
+
+    /// <summary>Si se asigna, se ejecuta mientras la ventana de repos está "abierta".</summary>
+    public Func<RepositoriesViewModel, Task>? WhileRepositoriesOpen { get; set; }
+
+    public async Task ShowRepositoriesAsync(RepositoriesViewModel vm)
+    {
+        RepositoriesShown.Add(vm);
+        if (WhileRepositoriesOpen is not null)
+            await WhileRepositoriesOpen(vm);
     }
 }

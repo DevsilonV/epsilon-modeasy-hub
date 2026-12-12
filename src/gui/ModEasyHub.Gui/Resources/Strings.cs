@@ -32,4 +32,14 @@ public static class Strings
     public static string CorruptConfigMessage => Get(nameof(CorruptConfigMessage));
     public static string LoadFailedMessage => Get(nameof(LoadFailedMessage));
     public static string ReloadButton => Get(nameof(ReloadButton));
+    public static string ManageRepositoriesButton => Get(nameof(ManageRepositoriesButton));
+    public static string RepositoriesTitle => Get(nameof(RepositoriesTitle));
+    public static string RepoUrlWatermark => Get(nameof(RepoUrlWatermark));
+    public static string AddRepoButton => Get(nameof(AddRepoButton));
+    public static string NoReposText => Get(nameof(NoReposText));
+    public static string RemoveRepoConfirmTitle => Get(nameof(RemoveRepoConfirmTitle));
+    public static string RemoveRepoConfirmMessage => Get(nameof(RemoveRepoConfirmMessage));
+    public static string ErrorInvalidRepoUrl => Get(nameof(ErrorInvalidRepoUrl));
+    public static string ErrorRepoAlreadyAdded => Get(nameof(ErrorRepoAlreadyAdded));
+    public static string ErrorRepoNotInList => Get(nameof(ErrorRepoNotInList));
 }

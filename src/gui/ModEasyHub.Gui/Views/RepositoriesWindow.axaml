@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+        xmlns:repos="using:ModEasyHub.Core.Repos"
+        x:Class="ModEasyHub.Gui.Views.RepositoriesWindow"
+        x:DataType="vm:RepositoriesViewModel"
+        Title="{Binding Title}"
+        Width="520" Height="400" MinWidth="400" MinHeight="260"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid RowDefinitions="Auto,*" Margin="24">
+        <!-- Enlace nuevo: Enter equivale a pulsar "Add" -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0" Text="{Binding NewRepoUrl}"
+                     PlaceholderText="{Binding UrlWatermark}" />
+            <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding AddText}"
+                    Command="{Binding AddRepoCommand}" IsDefault="True" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" IsVisible="{Binding !IsEmpty}">
+            <ItemsControl x:Name="RepoList" ItemsSource="{Binding Repos}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="repos:RepoRef">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                            <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="1" Content="{Binding #RepoList.((vm:RepositoriesViewModel)DataContext).RemoveText}"
+                                    Command="{Binding #RepoList.((vm:RepositoriesViewModel)DataContext).RemoveRepoCommand}"
+                                    CommandParameter="{Binding}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="1" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="360" />
+    </Grid>
+</Window>

@@ -1,5 +1,6 @@
 using ModEasyHub.Core.Icons;
 using ModEasyHub.Core.IO;
+using ModEasyHub.Core.Repos;
 using ModEasyHub.Core.Storage;
 
 namespace ModEasyHub.Core.Games;
@@ -11,6 +12,7 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem, IIcon
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     private readonly List<Game> _games = [];
+    private readonly List<RepoRef> _repos = [];
     private bool _loadFailed;
 
     /// <summary>
@@ -28,12 +30,15 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem, IIcon
         catch (GamesStoreException)
         {
             _games.Clear();
+            _repos.Clear();
             _loadFailed = true;
             return LoadOutcome.Failed;
         }
 
         _games.Clear();
         _games.AddRange(result.Games);
+        _repos.Clear();
+        _repos.AddRange(result.Repos);
         _loadFailed = false;
         var outcome = result.RecoveredFromCorruption ? LoadOutcome.RecoveredFromCorruption : LoadOutcome.Loaded;
         SyncIcons(cleanOrphans: outcome == LoadOutcome.Loaded);
@@ -105,23 +110,74 @@ public sealed class GameLibrary(IGamesStore store, IFileSystem fileSystem, IIcon
         return result;
     }
 
+    /// <summary>Repos de la lista global, en el orden en que se añadieron.</summary>
+    public IReadOnlyList<RepoRef> GetRepos() => _repos.ToList();
+
+    /// <summary>
+    /// Añade un repo a partir de un enlace de GitHub y guarda. Se rechaza si la última carga falló,
+    /// si el enlace no es de un repo de GitHub o si el repo ya está (sin distinguir mayúsculas).
+    /// </summary>
+    public RepoOperationResult AddRepo(string url)
+    {
+        if (_loadFailed)
+            return RepoOperationResult.Failure(GameLibraryError.LoadFailed);
+
+        if (!RepoRef.TryParse(url, out var repo))
+            return RepoOperationResult.Failure(GameLibraryError.InvalidRepoUrl);
+
+        if (_repos.Contains(repo))
+            return RepoOperationResult.Failure(GameLibraryError.RepoAlreadyAdded);
+
+        _repos.Add(repo);
+        return TrySave()
+            ? RepoOperationResult.Success(repo)
+            : RepoOperationResult.Failure(GameLibraryError.SaveFailed, repo);
+    }
+
+    /// <summary>
+    /// Quita un repo de la lista y deja sin repo los juegos que lo usaban. No toca la versión instalada
+    /// de esos juegos ni ningún archivo: solo la lista de la app.
+    /// </summary>
+    public OperationResult RemoveRepo(RepoRef repo)
+    {
+        if (_loadFailed)
+            return OperationResult.Failure(GameLibraryError.LoadFailed);
+
+        var index = _repos.IndexOf(repo);
+        if (index < 0)
+            return OperationResult.Failure(GameLibraryError.RepoNotInList);
+
+        _repos.RemoveAt(index);
+        for (var i = 0; i < _games.Count; i++)
+            if (repo.Equals(_games[i].Repo))
+                _games[i] = _games[i] with { Repo = null };
+
+        return TrySave() ? OperationResult.Success() : OperationResult.Failure(GameLibraryError.SaveFailed);
+    }
+
+    /// <summary>Juegos vinculados a ese repo (sin distinguir mayúsculas).</summary>
+    public IReadOnlyList<Game> GamesUsingRepo(RepoRef repo) =>
+        _games.Where(g => repo.Equals(g.Repo)).ToList();
+
     /// <summary>
     /// Guarda la lista completa. Si falla, el cambio se mantiene en memoria y se devuelve SaveFailed
     /// con el juego afectado; la siguiente operación vuelve a intentar guardar la lista entera.
     /// </summary>
-    private OperationResult Persist(Game affected)
+    private OperationResult Persist(Game affected) =>
+        TrySave() ? OperationResult.Success(affected) : OperationResult.Failure(GameLibraryError.SaveFailed, affected);
+
+    /// <summary>Guarda juegos y repos. Devuelve false si el almacén falla.</summary>
+    private bool TrySave()
     {
         try
         {
-            // T3 añade la lista de repos de la biblioteca; de momento se guarda vacía.
-            store.Save(_games, []);
+            store.Save(_games, _repos);
+            return true;
         }
         catch (GamesStoreException)
         {
-            return OperationResult.Failure(GameLibraryError.SaveFailed, affected);
+            return false;
         }
-
-        return OperationResult.Success(affected);
     }
 
     // --- Iconos: todo de mejor esfuerzo. Un fallo nunca cambia el resultado de una operación ni se avisa. ---

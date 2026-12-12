@@ -26,4 +26,14 @@
   <data name="CorruptConfigMessage" xml:space="preserve"><value>The games list file could not be read. It was kept as a backup and a new empty list was started.</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>The games list could not be loaded. Your saved games have not been changed.</value></data>
   <data name="ReloadButton" xml:space="preserve"><value>Reload</value></data>
+  <data name="ManageRepositoriesButton" xml:space="preserve"><value>Manage repositories</value></data>
+  <data name="RepositoriesTitle" xml:space="preserve"><value>Repositories</value></data>
+  <data name="RepoUrlWatermark" xml:space="preserve"><value>https://github.com/owner/repo</value></data>
+  <data name="AddRepoButton" xml:space="preserve"><value>Add</value></data>
+  <data name="NoReposText" xml:space="preserve"><value>No repositories yet. Paste a GitHub link to add one.</value></data>
+  <data name="RemoveRepoConfirmTitle" xml:space="preserve"><value>Remove repository</value></data>
+  <data name="RemoveRepoConfirmMessage" xml:space="preserve"><value>Remove {0} from the list? Installed mods are not touched.</value></data>
+  <data name="ErrorInvalidRepoUrl" xml:space="preserve"><value>That isn't a GitHub repository link. It should look like https://github.com/owner/repo.</value></data>
+  <data name="ErrorRepoAlreadyAdded" xml:space="preserve"><value>That repository is already in the list.</value></data>
+  <data name="ErrorRepoNotInList" xml:space="preserve"><value>That repository is no longer in the list.</value></data>
 </root>

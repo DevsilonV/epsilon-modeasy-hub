@@ -7,5 +7,8 @@ public enum GameLibraryError
     AlreadyAdded,
     GameNotInList,
     SaveFailed,
-    LoadFailed
+    LoadFailed,
+    InvalidRepoUrl,
+    RepoAlreadyAdded,
+    RepoNotInList
 }

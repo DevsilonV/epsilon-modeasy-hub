@@ -13,6 +13,9 @@ public static class ErrorMessages
         GameLibraryError.GameNotInList => Strings.ErrorGameNotInList,
         GameLibraryError.SaveFailed => Strings.ErrorSaveFailed,
         GameLibraryError.LoadFailed => Strings.LoadFailedMessage,
+        GameLibraryError.InvalidRepoUrl => Strings.ErrorInvalidRepoUrl,
+        GameLibraryError.RepoAlreadyAdded => Strings.ErrorRepoAlreadyAdded,
+        GameLibraryError.RepoNotInList => Strings.ErrorRepoNotInList,
         _ => throw new ArgumentOutOfRangeException(nameof(error), error, null)
     };
 }
