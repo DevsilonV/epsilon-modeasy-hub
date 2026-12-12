@@ -32,6 +32,14 @@ public sealed class AppDataPathsTests
     }
 
     [Fact]
+    public void AppDataPaths_RepoCacheFile_IsInDataDirectory()
+    {
+        var @base = NewBase();
+
+        Assert.Equal(Path.Combine(@base, "EpsilonModEasyHub", "repos-cache.json"), AppDataPaths.GetRepoCacheFilePath(@base));
+    }
+
+    [Fact]
     public void GetDataDirectory_DefaultIsNotEmpty()
     {
         Assert.False(string.IsNullOrWhiteSpace(AppDataPaths.GetDataDirectory()));

@@ -11,6 +11,8 @@ public static class AppDataPaths
 
     private const string IconsFolderName = "icons";
 
+    private const string RepoCacheFileName = "repos-cache.json";
+
     public static string GetDataDirectory(string? baseOverride = null)
     {
         var baseDirectory = baseOverride
@@ -23,4 +25,7 @@ public static class AppDataPaths
 
     public static string GetIconsDirectory(string? baseOverride = null) =>
         Path.Combine(GetDataDirectory(baseOverride), IconsFolderName);
+
+    public static string GetRepoCacheFilePath(string? baseOverride = null) =>
+        Path.Combine(GetDataDirectory(baseOverride), RepoCacheFileName);
 }
