@@ -40,6 +40,14 @@ public sealed class AppDataPathsTests
     }
 
     [Fact]
+    public void AppDataPaths_DownloadsDirectory_IsInDataDirectory()
+    {
+        var @base = NewBase();
+
+        Assert.Equal(Path.Combine(@base, "EpsilonModEasyHub", "downloads"), AppDataPaths.GetDownloadsDirectory(@base));
+    }
+
+    [Fact]
     public void GetDataDirectory_DefaultIsNotEmpty()
     {
         Assert.False(string.IsNullOrWhiteSpace(AppDataPaths.GetDataDirectory()));
