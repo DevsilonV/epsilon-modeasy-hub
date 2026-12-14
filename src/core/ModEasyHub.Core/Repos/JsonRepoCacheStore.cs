@@ -51,9 +51,9 @@ public sealed class JsonRepoCacheStore(string filePath)
                         Size = a.Size,
                         DownloadUrl = a.DownloadUrl,
                         Digest = a.Digest
-                    }).ToList()
+                    }).ToList<AssetDto?>()
                 }
-            }).ToList()
+            }).ToList<RepoDto?>()
         };
 
         var tempPath = filePath + ".tmp";
