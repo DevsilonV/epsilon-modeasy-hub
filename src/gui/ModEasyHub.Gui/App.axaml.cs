@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Icons;
 using ModEasyHub.Core.IO;
+using ModEasyHub.Core.Mods;
 using ModEasyHub.Core.Repos;
 using ModEasyHub.Core.Storage;
 using ModEasyHub.Gui.Services;
@@ -31,8 +32,10 @@ public partial class App : Application
             var registry = cache.Load();
             var source = new GitHubReleaseSource(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
             var checker = new ReleaseChecker(source, registry, cache);
+            var updater = new ModUpdater(
+                library, registry, source, new PackageInstaller(), AppDataPaths.GetDownloadsDirectory());
             var window = new MainWindow();
-            var viewModel = new MainViewModel(library, new AvaloniaDialogService(window), checker, registry);
+            var viewModel = new MainViewModel(library, new AvaloniaDialogService(window), checker, registry, updater);
             window.DataContext = viewModel;
             window.Opened += async (_, _) => await viewModel.InitializeAsync();
             desktop.MainWindow = window;

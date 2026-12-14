@@ -73,7 +73,21 @@
                        IsVisible="{Binding IsNotFound}" />
             <TextBlock Classes="status" Classes.warning="{Binding IsStatusWarning}"
                        Text="{Binding StatusText}" TextAlignment="Center" TextWrapping="Wrap"
-                       IsVisible="{Binding HasStatusText}" />
+                       IsVisible="{Binding ShowStatus}" />
+            <!-- Instalar / actualizar: visible si hay paquete; activo solo si hay algo nuevo y no hay otra actualización -->
+            <Button Content="{Binding UpdateButtonText}"
+                    Command="{Binding UpdateCommand}" CommandParameter="{Binding}"
+                    IsVisible="{Binding ShowUpdateButton}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <!-- Progreso de la actualización: barra con porcentaje al descargar, indeterminada al instalar -->
+            <StackPanel Spacing="6" IsVisible="{Binding IsUpdating}">
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}"
+                             IsIndeterminate="{Binding !IsDownloading}" />
+                <TextBlock Classes="status" Text="{Binding ProgressText}" TextAlignment="Center" />
+                <!-- Solo se puede cancelar mientras se descarga: la instalación nunca se corta a medias -->
+                <Button Content="{Binding CancelText}" Command="{Binding CancelUpdateCommand}"
+                        IsVisible="{Binding IsDownloading}" HorizontalAlignment="Center" />
+            </StackPanel>
         </StackPanel>
     </LayoutTransformControl>
     </Border>

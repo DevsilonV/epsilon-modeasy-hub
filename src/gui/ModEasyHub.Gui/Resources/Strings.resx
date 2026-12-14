@@ -51,4 +51,29 @@
   <data name="RemoveRepoUsedConfirmMessage" xml:space="preserve"><value>Remove {0}?&#10;These games will be left without a repository (their installed mods are not touched):&#10;{1}</value></data>
   <data name="MoreOptionsTooltip" xml:space="preserve"><value>More options</value></data>
   <data name="CheckForUpdatesButton" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="InstallModsButton" xml:space="preserve"><value>Install mods</value></data>
+  <data name="UpdateModsButton" xml:space="preserve"><value>Update mods</value></data>
+  <data name="DownloadingText" xml:space="preserve"><value>Downloading… {0}%</value></data>
+  <data name="InstallingText" xml:space="preserve"><value>Installing…</value></data>
+  <data name="UpdateDoneTitle" xml:space="preserve"><value>Done</value></data>
+  <data name="UpdateDoneMessage" xml:space="preserve"><value>Mods for {0} are now at {1}.</value></data>
+  <data name="UpdateErrorUpdateInProgress" xml:space="preserve"><value>Another update is already running. Wait for it to finish and try again.</value></data>
+  <data name="UpdateErrorExeNotFound" xml:space="preserve"><value>The game's executable can't be found. Check that the game is still installed.</value></data>
+  <data name="UpdateErrorNoRepo" xml:space="preserve"><value>This game has no repository. Choose one with ⋮ → Change repository…</value></data>
+  <data name="UpdateErrorNoPackage" xml:space="preserve"><value>The repository's latest release has no package for this game. Check for updates and try again.</value></data>
+  <data name="UpdateErrorAmbiguousPackage" xml:space="preserve"><value>The latest release has more than one package for this game. Ask the author to keep only one.</value></data>
+  <data name="UpdateErrorDownloadFailed" xml:space="preserve"><value>The package couldn't be downloaded. Check your connection and try again.</value></data>
+  <data name="UpdateErrorCancelled" xml:space="preserve"><value>The update was cancelled. Nothing was changed.</value></data>
+  <data name="UpdateErrorInvalidPackage" xml:space="preserve"><value>The package isn't valid, so nothing was changed. Ask the author to fix it.</value></data>
+  <data name="UpdateErrorNotEnoughSpace" xml:space="preserve"><value>There isn't enough free space on the game's drive. Free some space and try again.</value></data>
+  <data name="UpdateErrorFilesInUse" xml:space="preserve"><value>Some files are in use. Close the game and try again.</value></data>
+  <data name="UpdateErrorPermissionDenied" xml:space="preserve"><value>The app isn't allowed to change the game folder. Check the folder's permissions and try again.</value></data>
+  <data name="UpdateErrorInstallFailed" xml:space="preserve"><value>The mods couldn't be installed. The game was left as it was. Try again.</value></data>
+  <data name="UpdateErrorSaveFailed" xml:space="preserve"><value>The mods were installed, but the list of games couldn't be saved. It will be saved with your next change.</value></data>
+  <data name="PackageProblemNotAZip" xml:space="preserve"><value>The downloaded package isn't a valid zip file. Ask the author to check the release.</value></data>
+  <data name="PackageProblemUnsafePath" xml:space="preserve"><value>The package contains an unsafe path, so it was rejected: {0}</value></data>
+  <data name="PackageProblemWrappedInFolder" xml:space="preserve"><value>The package has an extra folder around BepInEx. Zip the contents, not the folder.</value></data>
+  <data name="PackageProblemFileNotAllowed" xml:space="preserve"><value>The package contains a file that isn't allowed: {0}</value></data>
+  <data name="PackageProblemMissingBepInExCore" xml:space="preserve"><value>The package doesn't include BepInEx/core, so it isn't a complete BepInEx. Ask the author to add it.</value></data>
+  <data name="PackageProblemTooLarge" xml:space="preserve"><value>The package is larger than 2 GB once unpacked, so it was rejected.</value></data>
 </root>

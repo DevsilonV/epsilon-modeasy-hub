@@ -11,14 +11,42 @@ namespace ModEasyHub.Gui.ViewModels;
 
 /// <param name="checker">Comprueba los repos contra GitHub y actualiza <paramref name="registry"/>.</param>
 /// <param name="registry">Lo que se sabe de cada repo (cargado de la caché al arrancar).</param>
+/// <param name="updater">Instala o actualiza los mods de un juego (uno cada vez).</param>
 public sealed partial class MainViewModel(
-    GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry) : ObservableObject
+    GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry, ModUpdater updater)
+    : ObservableObject
 {
     /// <summary>Resultado de la última comprobación de cada repo (se acumula: una comprobación parcial no borra el resto).</summary>
     private readonly Dictionary<RepoRef, RepoCheckStatus> _lastCheck = [];
 
     /// <summary>Comprobaciones en marcha (puede haber más de una: al abrir y al añadir un repo).</summary>
     private int _checksRunning;
+
+    /// <summary>Tarjeta que se está actualizando: <see cref="Refresh"/> la reutiliza para no perder el progreso.</summary>
+    private GameCardViewModel? _updatingCard;
+
+    /// <summary>Cancela la descarga en marcha; null si no hay actualización.</summary>
+    private CancellationTokenSource? _updateCts;
+
+    /// <summary>
+    /// Hay una actualización en marcha: se bloquea todo lo que modifica la lista o los archivos (actualizar otra
+    /// tarjeta, añadir o quitar juegos, cambiar de repo, gestionar repos y recargar). "Check for updates" sigue disponible.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddGameCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveGameCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ManageRepositoriesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChangeRepoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ReloadCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UpdateModsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CancelUpdateCommand))]
+    private bool _isBusy;
+
+    partial void OnIsBusyChanged(bool value)
+    {
+        foreach (var card in Games)
+            card.IsBusy = value;
+    }
 
     /// <summary>Hay una comprobación de repos en marcha: las tarjetas dicen "Checking…". La interfaz sigue usable.</summary>
     [ObservableProperty]
@@ -38,6 +66,7 @@ public sealed partial class MainViewModel(
     [NotifyCanExecuteChangedFor(nameof(ManageRepositoriesCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChangeRepoCommand))]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UpdateModsCommand))]
     private bool _isLoadFailed;
 
     public ObservableCollection<GameCardViewModel> Games { get; } = [];
@@ -88,7 +117,9 @@ public sealed partial class MainViewModel(
             await CheckAsync();
     }
 
-    [RelayCommand]
+    private bool CanReload() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanReload))]
     private Task ReloadAsync() => InitializeAsync();
 
     private async Task LoadAsync()
@@ -127,7 +158,7 @@ public sealed partial class MainViewModel(
         }
     }
 
-    private bool CanModify() => !IsLoadFailed;
+    private bool CanModify() => !IsLoadFailed && !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanModify))]
     private async Task AddGameAsync()
@@ -214,18 +245,74 @@ public sealed partial class MainViewModel(
         Refresh();
     }
 
+    private bool CanUpdateMods(GameCardViewModel? card) => CanModify() && card is { CanUpdate: true };
+
+    /// <summary>
+    /// "Install mods" / "Update mods" de la tarjeta, sin confirmación. Al terminar: aviso de éxito, mensaje del error
+    /// o nada si se canceló; siempre se rehacen las tarjetas.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanUpdateMods))]
+    private async Task UpdateModsAsync(GameCardViewModel card)
+    {
+        _updateCts = new CancellationTokenSource();
+        _updatingCard = card;
+        card.StartUpdate();
+        IsBusy = true;
+
+        UpdateResult result;
+        try
+        {
+            // Progress<T> devuelve cada aviso al hilo de la interfaz.
+            var progress = new Progress<UpdateProgress>(card.ReportProgress);
+            result = await updater.UpdateAsync(card.Id, progress, _updateCts.Token);
+        }
+        finally
+        {
+            _updatingCard = null;
+            _updateCts.Dispose();
+            _updateCts = null;
+            IsBusy = false;
+            Refresh();
+        }
+
+        if (result.IsSuccess)
+            await dialogs.ShowMessageAsync(
+                Strings.UpdateDoneTitle, string.Format(Strings.UpdateDoneMessage, card.Name, result.Installed!.Tag));
+        else if (result.Error != UpdateError.Cancelled)
+            await dialogs.ShowMessageAsync(Strings.ErrorTitle, UpdateErrorMessages.For(result));
+    }
+
+    private bool CanCancelUpdate() => IsBusy;
+
+    /// <summary>Cancela la descarga. Si ya se está instalando, no tiene efecto: la instalación nunca se corta a medias.</summary>
+    [RelayCommand(CanExecute = nameof(CanCancelUpdate))]
+    private void CancelUpdate() => _updateCts?.Cancel();
+
     private void Refresh()
     {
         Games.Clear();
         foreach (var item in library.GetGames())
+        {
+            // La tarjeta que se está actualizando se mantiene (con su progreso), aunque su estado quede sin rehacer.
+            if (_updatingCard is not null && item.Game.Id == _updatingCard.Id)
+            {
+                Games.Add(_updatingCard);
+                continue;
+            }
+
             Games.Add(new GameCardViewModel(item, Evaluate(item), IsChecking)
             {
                 ChangeRepoCommand = ChangeRepoCommand,
-                RemoveCommand = RemoveGameCommand
+                RemoveCommand = RemoveGameCommand,
+                UpdateCommand = UpdateModsCommand,
+                CancelUpdateCommand = CancelUpdateCommand,
+                IsBusy = IsBusy
             });
+        }
         IsEmpty = Games.Count == 0 && !IsLoadFailed;
-        // Los repos con paquete para cada juego pueden haber cambiado (carga, comprobación, ventana de repos).
+        // Los repos con paquete y el estado de cada juego pueden haber cambiado (carga, comprobación, ventana de repos).
         ChangeRepoCommand.NotifyCanExecuteChanged();
+        UpdateModsCommand.NotifyCanExecuteChanged();
     }
 
     private ModStatusInfo Evaluate(GameItem item)
