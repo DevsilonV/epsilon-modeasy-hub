@@ -99,6 +99,36 @@ public sealed class ModUpdater(
         }
     }
 
+    /// <summary>
+    /// Recovers every game whose last install was interrupted (see <see cref="PackageInstaller.Recover"/>);
+    /// a completed one is marked installed. Returns only the games where something was found. Skipped
+    /// (empty) if an update is running. Never throws.
+    /// </summary>
+    public IReadOnlyList<(Game Game, RecoveryOutcome Outcome)> RecoverAll()
+    {
+        if (!_gate.Wait(0))
+            return [];
+
+        try
+        {
+            var results = new List<(Game, RecoveryOutcome)>();
+            foreach (var game in library.GetGames().Select(g => g.Game))
+            {
+                var outcome = installer.Recover(game.FolderPath);
+                if (outcome.Kind == RecoveryKind.Nothing)
+                    continue;
+                if (outcome is { Kind: RecoveryKind.Completed, Package: { } package })
+                    library.MarkInstalled(game.Id, package);
+                results.Add((game, outcome));
+            }
+            return results;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     private async Task<UpdateResult> RunAsync(Guid gameId, IProgress<UpdateProgress>? progress, CancellationToken ct)
     {
         var item = library.GetGames().FirstOrDefault(g => g.Game.Id == gameId);
@@ -167,6 +197,13 @@ public sealed class ModUpdater(
 
         if (!HasEnoughSpace(game.FolderPath, validation.UncompressedBytes))
             return new UpdateResult(UpdateError.NotEnoughSpace, validation);
+
+        // Leftovers of an interrupted install are dealt with before staging over them.
+        var recovery = installer.Recover(game.FolderPath);
+        if (recovery.Kind == RecoveryKind.Failed)
+            return new UpdateResult(UpdateError.InstallFailed);
+        if (recovery is { Kind: RecoveryKind.Completed, Package: { } completed })
+            library.MarkInstalled(game.Id, completed);
 
         StagedPackage staged;
         try

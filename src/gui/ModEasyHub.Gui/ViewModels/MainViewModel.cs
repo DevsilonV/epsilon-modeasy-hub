@@ -113,8 +113,31 @@ public sealed partial class MainViewModel(
     public async Task InitializeAsync()
     {
         await LoadAsync();
-        if (!IsLoadFailed)
-            await CheckAsync();
+        if (IsLoadFailed)
+            return;
+
+        await RecoverAsync();
+        await CheckAsync();
+    }
+
+    /// <summary>
+    /// Deals with updates interrupted by a crash or a closed app (see <see cref="ModUpdater.RecoverAll"/>)
+    /// and tells the user in a single message, one line per game.
+    /// </summary>
+    private async Task RecoverAsync()
+    {
+        var results = updater.RecoverAll();
+        if (results.Count == 0)
+            return;
+
+        Refresh();
+        var lines = results.Select(r => string.Format(r.Outcome.Kind switch
+        {
+            RecoveryKind.RolledBack => Strings.RecoveryRolledBackMessage,
+            RecoveryKind.Completed => Strings.RecoveryCompletedMessage,
+            _ => Strings.RecoveryFailedMessage
+        }, r.Game.Name));
+        await dialogs.ShowMessageAsync(Strings.InfoTitle, string.Join(Environment.NewLine, lines));
     }
 
     private bool CanReload() => !IsBusy;

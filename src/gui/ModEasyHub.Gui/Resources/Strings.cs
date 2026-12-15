@@ -63,6 +63,9 @@ public static class Strings
     public static string InstallingText => Get(nameof(InstallingText));
     public static string UpdateDoneTitle => Get(nameof(UpdateDoneTitle));
     public static string UpdateDoneMessage => Get(nameof(UpdateDoneMessage));
+    public static string RecoveryRolledBackMessage => Get(nameof(RecoveryRolledBackMessage));
+    public static string RecoveryCompletedMessage => Get(nameof(RecoveryCompletedMessage));
+    public static string RecoveryFailedMessage => Get(nameof(RecoveryFailedMessage));
     public static string UpdateErrorUpdateInProgress => Get(nameof(UpdateErrorUpdateInProgress));
     public static string UpdateErrorExeNotFound => Get(nameof(UpdateErrorExeNotFound));
     public static string UpdateErrorNoRepo => Get(nameof(UpdateErrorNoRepo));

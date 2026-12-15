@@ -339,4 +339,102 @@ public sealed class ModUpdaterTests : IDisposable
     {
         Assert.True(ModUpdater.DefaultFreeSpace(_gameFolder) > 0);
     }
+
+    private string BackupPath => Path.Combine(_gameFolder, PackageInstaller.BackupFolderName);
+
+    /// <summary>The game as an install interrupted at <paramref name="step"/> leaves it, with an old BepInEx moved away.</summary>
+    private void LeaveInterruptedInstall(InstallStep step, InstalledPackage package)
+    {
+        Directory.CreateDirectory(Path.Combine(BackupPath, "BepInEx", "plugins"));
+        File.WriteAllText(Path.Combine(BackupPath, "BepInEx", "plugins", "Old.dll"), "old plugin");
+        new InstallJournal(step, package, [], [], HadBepInEx: true)
+            .Save(Path.Combine(BackupPath, PackageInstaller.JournalFileName));
+    }
+
+    [Fact]
+    public void RecoverAll_NothingPending_Empty()
+    {
+        Assert.Empty(Updater().RecoverAll());
+        Assert.Null(StoredGame().Installed);
+    }
+
+    [Fact]
+    public void RecoverAll_Completed_MarksInstalled()
+    {
+        var package = new InstalledPackage(11, "v11", "sha256:v11");
+        LeaveInterruptedInstall(InstallStep.Swapped, package);
+
+        var results = Updater().RecoverAll();
+
+        var (game, outcome) = Assert.Single(results);
+        Assert.Equal(_game.Id, game.Id);
+        Assert.Equal(new RecoveryOutcome(RecoveryKind.Completed, package), outcome);
+        Assert.Equal(package, StoredGame().Installed);
+        Assert.False(Directory.Exists(BackupPath));
+    }
+
+    [Fact]
+    public void RecoverAll_RolledBack_ReportedAndNotMarked()
+    {
+        LeaveInterruptedInstall(InstallStep.OldMoved, new InstalledPackage(11, "v11", "sha256:v11"));
+
+        var (_, outcome) = Assert.Single(Updater().RecoverAll());
+
+        Assert.Equal(RecoveryKind.RolledBack, outcome.Kind);
+        Assert.Null(StoredGame().Installed);
+        Assert.True(GameFile("BepInEx/plugins/Old.dll"));
+    }
+
+    [Fact]
+    public void RecoverAll_MissingGameFolder_Skipped()
+    {
+        Directory.Delete(_gameFolder, recursive: true);
+
+        Assert.Empty(Updater().RecoverAll());
+    }
+
+    [Fact]
+    public async Task Update_WithInterruptedInstall_RecoversThenInstalls()
+    {
+        LeaveInterruptedInstall(InstallStep.OldMoved, new InstalledPackage(11, "v11", "sha256:v11"));
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(new InstalledPackage(12, "v12", "sha256:v12"), StoredGame().Installed);
+        Assert.True(GameFile("BepInEx/plugins/A.dll"));
+        Assert.False(GameFile("BepInEx/plugins/Old.dll"));
+        Assert.False(Directory.Exists(BackupPath));
+    }
+
+    [Fact]
+    public async Task Update_InterruptedInstallCannotBeRecovered_InstallFailedAndBackupKept()
+    {
+        LeaveInterruptedInstall(InstallStep.OldMoved, new InstalledPackage(11, "v11", "sha256:v11"));
+        // A file where the old BepInEx must go back makes the recovery fail.
+        File.WriteAllText(Path.Combine(_gameFolder, "BepInEx"), "in the way");
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.Equal(UpdateError.InstallFailed, result.Error);
+        Assert.True(File.Exists(Path.Combine(BackupPath, "BepInEx", "plugins", "Old.dll")));
+        Assert.Null(StoredGame().Installed);
+    }
+
+    [Fact]
+    public async Task Update_InterruptedInstallCompletedThenNewInstallFails_PreviousPackageMarked()
+    {
+        var v11 = new InstalledPackage(11, "v11", "sha256:v11");
+        LeaveInterruptedInstall(InstallStep.Swapped, v11);
+        _installerHook = step =>
+        {
+            if (step == InstallStep.OldMoved)
+                throw new IOException("in use");
+        };
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.Equal(UpdateError.FilesInUse, result.Error);
+        Assert.Equal(v11, StoredGame().Installed);
+    }
 }
