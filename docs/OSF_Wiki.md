@@ -248,7 +248,7 @@ Estado:
 
 Clase taller, pero el profesor nos enseñó la web de su libro, [quantumistan.com](https://www.quantumistan.com/)
 
-Hice el documento de implementación de la V2 del proyecto. Puse los iconos reales automáticos a los juegos añadidos y creé las estructuras para las referencias a los repositorios de github y actualicé `games.json` a su versión compatible con la v2
+Implementé la validación de archivos comprimidos, la preparación de los archivos pre-implementación y finalmente la funcionalidad de instalar las modificaciones en la carpeta del juego como tal
 
 ## Proyecto **[-- Enlace a GitHub --](https://github.com/DevsilonV/epsilon-modeasy-hub)**
 
