@@ -1,0 +1,70 @@
+# Compila y publica el programa.
+# - Etiqueta vX.Y.Z (git tag v0.3.0 && git push origin v0.3.0): tests, compilación para Windows y Linux y release.
+# - "Run workflow" a mano: tests y compilación ("dev"), con los archivos como artefactos del run. No publica nada.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"
+              exit 1
+            fi
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+            echo "LABEL=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          else
+            echo "LABEL=dev" >> "$GITHUB_ENV"
+          fi
+
+      - name: Test
+        run: dotnet test epsilon-modeasy-hub.sln -c Release
+
+      - name: Publish
+        run: |
+          # Sin VERSION se queda la del .csproj (0.0.0-dev), que la app muestra como "dev".
+          version_arg=()
+          if [ -n "${VERSION:-}" ]; then version_arg=("-p:Version=$VERSION"); fi
+          for rid in win-x64 linux-x64; do
+            dotnet publish src/gui/ModEasyHub.Gui -c Release -r "$rid" --self-contained \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
+              "${version_arg[@]}" -o "publish/$rid"
+          done
+          # SkiaSharp y HarfBuzz traen sus símbolos (.pdb) para Windows: no hacen falta para usar el programa.
+          rm -f publish/*/*.pdb
+
+      - name: Package
+        run: |
+          mkdir dist
+          zip -j "dist/ModEasyHub-$LABEL-win-x64.zip" publish/win-x64/*
+          tar -czf "dist/ModEasyHub-$LABEL-linux-x64.tar.gz" -C publish/linux-x64 .
+
+      - name: Upload artifacts (manual run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModEasyHub-dev
+          path: dist/*
+
+      - name: Create release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
