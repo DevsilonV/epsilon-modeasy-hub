@@ -19,7 +19,12 @@
         <LayoutTransformControl Grid.Row="0"
                                 LayoutTransform="{Binding UiScale, Converter={StaticResource Scale}}">
         <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
+            <!-- Título y versión ("v0.3.0" o "dev"), en gris y más pequeña -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding VersionText}" FontSize="13" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                           Foreground="{DynamicResource AppSecondaryTextBrush}" />
+            </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <!-- Visible también con la lista vacía; no con la carga fallida.
                      Desactivado mientras ya hay una comprobación en marcha. -->

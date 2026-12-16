@@ -79,4 +79,5 @@
   <data name="PackageProblemFileNotAllowed" xml:space="preserve"><value>The package contains a file that isn't allowed: {0}</value></data>
   <data name="PackageProblemMissingBepInExCore" xml:space="preserve"><value>The package doesn't include BepInEx/core, so it isn't a complete BepInEx. Ask the author to add it.</value></data>
   <data name="PackageProblemTooLarge" xml:space="preserve"><value>The package is larger than 2 GB once unpacked, so it was rejected.</value></data>
+  <data name="DevVersionLabel" xml:space="preserve"><value>dev</value></data>
 </root>

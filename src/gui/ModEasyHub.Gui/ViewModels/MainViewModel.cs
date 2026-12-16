@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ModEasyHub.Core.AppUpdates;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Mods;
 using ModEasyHub.Core.Repos;
@@ -12,8 +13,11 @@ namespace ModEasyHub.Gui.ViewModels;
 /// <param name="checker">Comprueba los repos contra GitHub y actualiza <paramref name="registry"/>.</param>
 /// <param name="registry">Lo que se sabe de cada repo (cargado de la caché al arrancar).</param>
 /// <param name="updater">Instala o actualiza los mods de un juego (uno cada vez).</param>
+/// <param name="appUpdates">Mira si hay una versión más nueva del programa.</param>
+/// <param name="currentVersion">Versión del programa; <c>null</c> en la versión de desarrollo ("dev").</param>
 public sealed partial class MainViewModel(
-    GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry, ModUpdater updater)
+    GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry, ModUpdater updater,
+    AppUpdateChecker appUpdates, AppVersion? currentVersion)
     : ObservableObject
 {
     /// <summary>Resultado de la última comprobación de cada repo (se acumula: una comprobación parcial no borra el resto).</summary>
@@ -93,6 +97,9 @@ public sealed partial class MainViewModel(
     }
 
     public string Title => Strings.MyGamesTitle;
+
+    /// <summary>Versión junto al título: "v0.3.0", o "dev" si se ejecuta desde el código fuente.</summary>
+    public string VersionText => currentVersion is null ? Strings.DevVersionLabel : $"v{currentVersion}";
 
     public string AddGameText => Strings.AddGameButton;
 

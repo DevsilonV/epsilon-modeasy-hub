@@ -85,4 +85,5 @@ public static class Strings
     public static string PackageProblemFileNotAllowed => Get(nameof(PackageProblemFileNotAllowed));
     public static string PackageProblemMissingBepInExCore => Get(nameof(PackageProblemMissingBepInExCore));
     public static string PackageProblemTooLarge => Get(nameof(PackageProblemTooLarge));
+    public static string DevVersionLabel => Get(nameof(DevVersionLabel));
 }

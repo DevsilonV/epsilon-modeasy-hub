@@ -1,6 +1,8 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using ModEasyHub.Core.AppUpdates;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Icons;
 using ModEasyHub.Core.IO;
@@ -34,8 +36,13 @@ public partial class App : Application
             var checker = new ReleaseChecker(source, registry, cache);
             var updater = new ModUpdater(
                 library, registry, source, new PackageInstaller(), AppDataPaths.GetDownloadsDirectory());
+            // Sin -p:Version (compilado desde el código fuente) es 0.0.0-dev, es decir, null: "dev".
+            var currentVersion = AppVersion.FromInformationalVersion(
+                typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
             var window = new MainWindow();
-            var viewModel = new MainViewModel(library, new AvaloniaDialogService(window), checker, registry, updater);
+            var viewModel = new MainViewModel(
+                library, new AvaloniaDialogService(window), checker, registry, updater,
+                new AppUpdateChecker(source), currentVersion);
             window.DataContext = viewModel;
             window.Opened += async (_, _) => await viewModel.InitializeAsync();
             desktop.MainWindow = window;

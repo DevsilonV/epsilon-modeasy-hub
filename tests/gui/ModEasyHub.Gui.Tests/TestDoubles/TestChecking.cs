@@ -1,3 +1,4 @@
+using ModEasyHub.Core.AppUpdates;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Mods;
 using ModEasyHub.Core.Repos;
@@ -24,10 +25,13 @@ public sealed class TestChecking : IDisposable
     /// <summary>Where the view model's <see cref="ModUpdater"/> downloads packages.</summary>
     public string DownloadsDirectory => Path.Combine(_dir, "downloads");
 
-    public MainViewModel CreateViewModel(GameLibrary library, IDialogService dialogs) =>
+    /// <param name="currentVersion">Versión del programa; por defecto <c>null</c> ("dev"), que no consulta GitHub, así
+    /// <see cref="FakeReleaseSource.TotalCalls"/> solo cuenta los repos de mods.</param>
+    public MainViewModel CreateViewModel(GameLibrary library, IDialogService dialogs, AppVersion? currentVersion = null) =>
         new(library, dialogs,
             new ReleaseChecker(Source, Registry, new JsonRepoCacheStore(CacheFile)), Registry,
-            new ModUpdater(library, Registry, Source, new PackageInstaller(), DownloadsDirectory));
+            new ModUpdater(library, Registry, Source, new PackageInstaller(), DownloadsDirectory),
+            new AppUpdateChecker(Source), currentVersion);
 
     public void Dispose()
     {
