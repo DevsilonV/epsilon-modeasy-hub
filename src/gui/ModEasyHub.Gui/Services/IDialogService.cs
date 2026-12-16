@@ -23,4 +23,7 @@ public interface IDialogService
     /// Devuelve el elegido, o <c>null</c> si se cancela.
     /// </summary>
     Task<RepoRef?> PickRepoAsync(string gameName, IReadOnlyList<RepoRef> options, RepoRef? current);
+
+    /// <summary>Abre <paramref name="url"/> en el navegador del sistema.</summary>
+    Task OpenInBrowserAsync(string url);
 }

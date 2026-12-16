@@ -116,16 +116,53 @@ public sealed partial class MainViewModel(
 
     public string ReloadText => Strings.ReloadButton;
 
-    /// <summary>Carga la lista y, si la carga no falló, comprueba todos los repos.</summary>
+    /// <summary>Versión más nueva del programa, si la hay: muestra el aviso de abajo a la derecha.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowUpdateNotice))]
+    [NotifyPropertyChangedFor(nameof(UpdateNoticeTitle))]
+    [NotifyPropertyChangedFor(nameof(UpdateNoticeMessage))]
+    private AppUpdate? _availableUpdate;
+
+    public bool ShowUpdateNotice => AvailableUpdate is not null;
+
+    public string UpdateNoticeTitle =>
+        AvailableUpdate is null ? string.Empty : string.Format(Strings.UpdateNoticeTitle, AvailableUpdate.Latest);
+
+    public string UpdateNoticeMessage =>
+        AvailableUpdate is null ? string.Empty : string.Format(Strings.UpdateNoticeMessage, AvailableUpdate.Current);
+
+    public string UpdateNoticeLinkText => Strings.UpdateNoticeLink;
+
+    /// <summary>La ✕ del aviso. No se guarda: si sigue habiendo versión nueva, vuelve a salir al abrir.</summary>
+    [RelayCommand]
+    private void DismissUpdateNotice() => AvailableUpdate = null;
+
+    [RelayCommand]
+    private async Task OpenUpdatePage()
+    {
+        if (AvailableUpdate is not null)
+            await dialogs.OpenInBrowserAsync(AvailableUpdate.ReleaseUrl);
+    }
+
+    /// <summary>
+    /// Carga la lista y, si la carga no falló, comprueba todos los repos. La versión del programa se consulta a la
+    /// vez, desde el principio, para no retrasar nada y para avisar aunque la lista no cargue.
+    /// </summary>
     public async Task InitializeAsync()
     {
+        var appUpdate = CheckAppUpdateAsync();
         await LoadAsync();
-        if (IsLoadFailed)
-            return;
+        if (!IsLoadFailed)
+        {
+            await RecoverAsync();
+            await CheckAsync();
+        }
 
-        await RecoverAsync();
-        await CheckAsync();
+        await appUpdate;
     }
+
+    private async Task CheckAppUpdateAsync() =>
+        AvailableUpdate = await appUpdates.CheckAsync(currentVersion, CancellationToken.None);
 
     /// <summary>
     /// Deals with updates interrupted by a crash or a closed app (see <see cref="ModUpdater.RecoverAll"/>)

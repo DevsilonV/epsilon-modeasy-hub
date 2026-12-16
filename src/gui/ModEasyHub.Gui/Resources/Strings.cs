@@ -86,4 +86,7 @@ public static class Strings
     public static string PackageProblemMissingBepInExCore => Get(nameof(PackageProblemMissingBepInExCore));
     public static string PackageProblemTooLarge => Get(nameof(PackageProblemTooLarge));
     public static string DevVersionLabel => Get(nameof(DevVersionLabel));
+    public static string UpdateNoticeTitle => Get(nameof(UpdateNoticeTitle));
+    public static string UpdateNoticeMessage => Get(nameof(UpdateNoticeMessage));
+    public static string UpdateNoticeLink => Get(nameof(UpdateNoticeLink));
 }

@@ -62,4 +62,12 @@ public sealed class FakeDialogService : IDialogService
         RepoPicks.Add((gameName, options, current));
         return Task.FromResult(RepoToPick);
     }
+
+    public List<string> OpenedUrls { get; } = [];
+
+    public Task OpenInBrowserAsync(string url)
+    {
+        OpenedUrls.Add(url);
+        return Task.CompletedTask;
+    }
 }

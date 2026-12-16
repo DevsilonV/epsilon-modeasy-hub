@@ -55,4 +55,11 @@ public sealed class AvaloniaDialogService(Window mainWindow) : IDialogService
     public Task<RepoRef?> PickRepoAsync(string gameName, IReadOnlyList<RepoRef> options, RepoRef? current) =>
         new RepoPickerWindow { DataContext = new RepoPickerViewModel(gameName, options, current) }
             .ShowDialog<RepoRef?>(Owner);
+
+    public async Task OpenInBrowserAsync(string url)
+    {
+        var launcher = TopLevel.GetTopLevel(mainWindow)?.Launcher;
+        if (launcher is not null)
+            await launcher.LaunchUriAsync(new Uri(url));
+    }
 }

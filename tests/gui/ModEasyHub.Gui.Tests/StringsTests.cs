@@ -12,7 +12,7 @@ public sealed class StringsTests
                                    .Where(p => p.PropertyType == typeof(string))
                                    .ToList();
 
-        Assert.Equal(76, props.Count);
+        Assert.Equal(79, props.Count);
         foreach (var p in props)
             Assert.False(string.IsNullOrWhiteSpace((string?)p.GetValue(null)), p.Name);
     }

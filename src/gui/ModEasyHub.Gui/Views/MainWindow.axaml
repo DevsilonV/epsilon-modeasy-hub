@@ -78,5 +78,24 @@
             <Button Content="{Binding ReloadText}" Command="{Binding ReloadCommand}"
                     HorizontalAlignment="Center" />
         </StackPanel>
+
+        <!-- Aviso de versión nueva del programa: flota abajo a la derecha, sobre las tarjetas. La ✕ lo cierra. -->
+        <Border Grid.Row="1" ZIndex="1" IsVisible="{Binding ShowUpdateNotice}"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" MaxWidth="280"
+                Background="{DynamicResource ButtonBackground}" BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1" CornerRadius="6" Padding="12,10" BoxShadow="0 4 14 0 #80000000">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Text="{Binding UpdateNoticeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding UpdateNoticeMessage}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource AppSecondaryTextBrush}" />
+                    <HyperlinkButton Content="{Binding UpdateNoticeLinkText}" Padding="0"
+                                     Command="{Binding OpenUpdatePageCommand}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="✕" VerticalAlignment="Top" Margin="8,0,0,0"
+                        Padding="6,2" Background="Transparent" BorderThickness="0"
+                        Command="{Binding DismissUpdateNoticeCommand}" />
+            </Grid>
+        </Border>
     </Grid>
 </Window>
