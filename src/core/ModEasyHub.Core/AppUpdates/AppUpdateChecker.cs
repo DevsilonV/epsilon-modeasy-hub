@@ -23,7 +23,18 @@ public sealed class AppUpdateChecker(IReleaseSource source)
         if (current is null)
             return null;
 
-        var result = await source.GetLatestAsync(AppRepo, etag: null, ct);
+        ReleaseFetchResult result;
+        try
+        {
+            result = await source.GetLatestAsync(AppRepo, etag: null, ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            // GitHubReleaseSource traduce los fallos habituales a un estado, pero no todos (proxy o TLS rotos).
+            // El aviso es opcional: un fallo inesperado no debe cerrar la app al abrirla.
+            return null;
+        }
+
         if (result.Status != FetchStatus.Fetched
             || result.Release is null
             || !AppVersion.TryParse(result.Release.Tag, out var latest)

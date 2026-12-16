@@ -23,7 +23,8 @@ jobs:
 
       - name: Version
         run: |
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+          # Solo un push de etiqueta publica. Un "Run workflow" lanzado desde una etiqueta también es "dev".
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
               echo "::error::Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"
               exit 1
@@ -64,7 +65,7 @@ jobs:
           path: dist/*
 
       - name: Create release
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

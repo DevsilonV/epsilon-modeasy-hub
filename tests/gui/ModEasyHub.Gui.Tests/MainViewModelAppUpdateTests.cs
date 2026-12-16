@@ -135,4 +135,17 @@ public sealed class MainViewModelAppUpdateTests : IDisposable
 
         Assert.Equal(["https://github.com/DevsilonV/epsilon-modeasy-hub/releases/tag/v0.4.0"], _dialogs.OpenedUrls);
     }
+
+    [Fact]
+    public async Task OpenUpdatePage_BrowserFails_DoesNotThrow()
+    {
+        Publish(AppRepo, "v0.4.0");
+        var vm = Create();
+        await vm.InitializeAsync();
+        _dialogs.ThrowOnOpenInBrowser = true;
+
+        await vm.OpenUpdatePageCommand.ExecuteAsync(null);
+
+        Assert.True(vm.ShowUpdateNotice);
+    }
 }

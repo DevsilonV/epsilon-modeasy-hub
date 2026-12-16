@@ -140,8 +140,17 @@ public sealed partial class MainViewModel(
     [RelayCommand]
     private async Task OpenUpdatePage()
     {
-        if (AvailableUpdate is not null)
+        if (AvailableUpdate is null)
+            return;
+
+        try
+        {
             await dialogs.OpenInBrowserAsync(AvailableUpdate.ReleaseUrl);
+        }
+        catch (Exception)
+        {
+            // Sin navegador (o sin xdg-open en Linux): el aviso sigue a la vista; no se cierra la app.
+        }
     }
 
     /// <summary>

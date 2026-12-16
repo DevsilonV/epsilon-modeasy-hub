@@ -65,8 +65,13 @@ public sealed class FakeDialogService : IDialogService
 
     public List<string> OpenedUrls { get; } = [];
 
+    /// <summary>Si es verdadero, abrir el navegador falla (sistema sin navegador ni xdg-open).</summary>
+    public bool ThrowOnOpenInBrowser { get; set; }
+
     public Task OpenInBrowserAsync(string url)
     {
+        if (ThrowOnOpenInBrowser)
+            throw new InvalidOperationException("No browser (test double).");
         OpenedUrls.Add(url);
         return Task.CompletedTask;
     }

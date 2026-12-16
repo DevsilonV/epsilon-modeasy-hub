@@ -89,3 +89,35 @@ public class AppUpdateCheckerTests
         Assert.Equal(1, _source.TotalCalls);
     }
 }
+
+public class AppUpdateCheckerUnexpectedErrorTests
+{
+    /// <summary>Fuente que falla de una forma que <c>GitHubReleaseSource</c> no traduce a un estado (proxy o TLS rotos).</summary>
+    private sealed class ThrowingReleaseSource(Exception error) : IReleaseSource
+    {
+        public Task<ReleaseFetchResult> GetLatestAsync(RepoRef repo, string? etag, CancellationToken ct) => throw error;
+
+        public Task DownloadAsync(ReleaseAsset asset, Stream destination, IProgress<long>? bytesDownloaded, CancellationToken ct) =>
+            throw error;
+    }
+
+    [Theory]
+    [InlineData(typeof(IOException))]
+    [InlineData(typeof(InvalidOperationException))]
+    public async Task Check_UnexpectedException_ReturnsNull(Type errorType)
+    {
+        var checker = new AppUpdateChecker(new ThrowingReleaseSource((Exception)Activator.CreateInstance(errorType)!));
+
+        Assert.Null(await checker.CheckAsync(new AppVersion(0, 3, 0), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Check_Cancelled_Throws()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var checker = new AppUpdateChecker(new ThrowingReleaseSource(new OperationCanceledException(cts.Token)));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => checker.CheckAsync(new AppVersion(0, 3, 0), cts.Token));
+    }
+}
