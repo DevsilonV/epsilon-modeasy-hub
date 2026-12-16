@@ -109,8 +109,9 @@ One zip per game, named after the game's executable without `.exe`, **with space
 
 | Executable | Zip |
 |------------|-----|
-| `Mewgenics.exe` | `Mewgenics.zip` |
-| `Very Safe Dino Park.exe` | `Very_Safe_Dino_Park.zip` |
+| `Game.exe` | `Game.zip` |
+| `Game With More Words.exe` | `Game_With_More_Words.zip` |
+| `ExeWithCaPletTers.exe` | `ExeWithCaPletTers.zip` |
 
 Don't use spaces: GitHub turns them into dots when uploading, and the zip would not be found. Don't upload two zips whose names differ only in case: the game would not be installed.
 
@@ -119,7 +120,7 @@ Don't use spaces: GitHub turns them into dots when uploading, and the zip would 
 The zip holds what goes **in the game folder**: a whole `BepInEx/` folder and, at the top level, the loader's files. Zip the **contents**, not the folder that holds them.
 
 ```
-Mewgenics.zip
+Game.zip
 ├── BepInEx/
 │   ├── core/          (required)
 │   ├── plugins/
