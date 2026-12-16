@@ -7,6 +7,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Versión de desarrollo. Las releases la sustituyen con -p:Version=X.Y.Z (la etiqueta sin la v). -->
     <Version>0.0.0-dev</Version>
+    <!-- El ejecutable se llama ModEasyHub(.exe). El espacio de nombres sigue siendo ModEasyHub.Gui (Strings.resx lo usa).
+         Las URIs avares:// llevan el nombre del ensamblado: avares://ModEasyHub/... -->
+    <AssemblyName>ModEasyHub</AssemblyName>
+    <RootNamespace>ModEasyHub.Gui</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

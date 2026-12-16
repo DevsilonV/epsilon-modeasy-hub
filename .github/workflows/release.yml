@@ -53,9 +53,15 @@ jobs:
 
       - name: Package
         run: |
-          mkdir dist
-          zip -j "dist/ModEasyHub-$LABEL-win-x64.zip" publish/win-x64/*
-          tar -czf "dist/ModEasyHub-$LABEL-linux-x64.tar.gz" -C publish/linux-x64 .
+          # Cada archivo lleva dentro su carpeta (ModEasyHub-v0.1.0-win-x64/ModEasyHub.exe), para no
+          # desperdigar archivos al descomprimir. Windows y Linux van en descargas separadas.
+          mkdir dist stage
+          for rid in win-x64 linux-x64; do
+            mkdir "stage/ModEasyHub-$LABEL-$rid"
+            cp -p publish/$rid/* "stage/ModEasyHub-$LABEL-$rid/"
+          done
+          (cd stage && zip -r "../dist/ModEasyHub-$LABEL-win-x64.zip" "ModEasyHub-$LABEL-win-x64")
+          tar -czf "dist/ModEasyHub-$LABEL-linux-x64.tar.gz" -C stage "ModEasyHub-$LABEL-linux-x64"
 
       - name: Upload artifacts (manual run)
         if: github.event_name == 'workflow_dispatch'
