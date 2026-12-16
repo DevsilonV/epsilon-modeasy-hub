@@ -4,8 +4,8 @@
 
 ![Estado](https://img.shields.io/badge/Status-In_development-yellow)
 [![Licencia](https://img.shields.io/badge/License-GPLv3-blue)](LICENSE)
-![Version](https://img.shields.io/badge/Version-null-darkgreen)
-![Plataformas](https://img.shields.io/badge/Platform-Wiindows_|_Linux-lightgray)
+[![Version](https://img.shields.io/github/v/release/DevsilonV/epsilon-modeasy-hub?label=Version&color=darkgreen)](https://github.com/DevsilonV/epsilon-modeasy-hub/releases/latest)
+![Plataformas](https://img.shields.io/badge/Platform-Windows_|_Linux-lightgray)
 [![Instagram](https://img.shields.io/badge/Instagram-DevsilonV-darkmagenta)](https://www.instagram.com/devsilonv)
 
 ## Content
