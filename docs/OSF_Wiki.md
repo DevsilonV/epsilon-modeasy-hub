@@ -263,19 +263,22 @@ Estado:
 
 # **No es dia de clase**
 
-Resumen de lo hecho desde la última entrada:
-- **V2 del proyecto finalizada** y probada en Windows y Linux: ya se pueden instalar y actualizar mods desde la app, y se recupera sola si se cierra a mitad de una actualización
-- **Publicada la versión 0.1.0** en GitHub, con descargas para Windows y Linux. La app avisa cuando hay una versión nueva
-- **Empezada la parte de agentes (V3)**, por ahora solo el diseño y el plan de implementación. Serán dos agentes de solo lectura:
-    - **Revisor**: revisa un paquete de mods antes de instalarlo y avisa de posibles problemas
-    - **Doctor**: lee el log del juego y explica qué mod falla y por qué
+Desde la última entrada acabé la v2 del proyecto (ya se pueden instalar y actualizar mods desde la app, probado en Windows y Linux) y publiqué la versión 0.1.0 en GitHub
+
+Hoy empecé la parte de agentes. Serán dos, y sólo leen, no modifican nada:
+- **Revisor**: revisa un paquete de mods antes de instalarlo y avisa de posibles problemas
+- **Doctor**: lee el log del juego y explica qué mod falla y por qué
+
+Hice el diseño y el plan de implementación (7 tareas), y acabé las dos primeras: leer los datos de los mods y leer el log del juego. Aún no hay IA, es la base que usarán los agentes
+
+Lo probé con mi instalación de REPO y detecta un fallo real: el mod REPOLib intenta modificar una función que ya no existe en mi versión del juego
 
 ## Proyecto **[-- Enlace a GitHub (rama de agentes) --](https://github.com/DevsilonV/epsilon-modeasy-hub/tree/feature/agent)**
 
 Estado:
-- La parte de agentes irá solo en esa rama, que no se fusionará con la principal
-- No se ha iniciado la implementación de los agentes
+- Los agentes van en una rama aparte, que no se fusionará con la principal
+- Siguiente paso: el bucle del agente y la conexión con el modelo de IA
 - Archivos de documentación actualizados:
-> Éste, `agents-version1.md`, `agents-implementation1.md` y los documentos de las versiones anteriores, que ahora también están en la rama
+> Éste, `agents-version1.md`, `agents-implementation1.md`, `agents-progress1.md` y los documentos de las versiones anteriores
 
 <br><br>
