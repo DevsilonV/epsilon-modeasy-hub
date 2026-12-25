@@ -1,7 +1,8 @@
 # Agentes v1: Revisor y Doctor
 
 Fecha: 2026-12-25 (brainstorming)
-Estado: **pendiente de aprobación del desarrollador**. Nada implementado. Rama: `feature/agent`.
+Estado: **aprobado por el desarrollador** (2026-12-25). Nada implementado.
+Rama: [`feature/agent`](https://github.com/DevsilonV/epsilon-modeasy-hub/tree/feature/agent). **[Decidido]** No se fusiona con `main`: es una copia para enseñar la utilidad de los agentes en el curso, y se borrará cuando este acabe.
 
 > Convención: **[Decidido]** lo dijo o aceptó el desarrollador. **[Criterio de Claude]** detalle que no se habló; conviene revisarlo.
 
@@ -16,7 +17,7 @@ Proyecto del curso de IA agéntica: dos agentes de solo lectura que ayudan con l
 ## Objetivos
 
 - **[Decidido]** Dos agentes distintos: **Revisor** y **Doctor**. Comparten bucle y herramientas; cambian sus instrucciones y su informe.
-- **[Decidido]** Están dentro de la app, también en la versión pública, **sin clave incluida**. Si falta, el Doctor avisa. Lo demás funciona igual.
+- **[Decidido]** Están dentro de la app de esta rama, **sin clave incluida**. Si falta, el Doctor avisa. Lo demás funciona igual. No llegan a las releases, que salen de `main`: no se ponen etiquetas `v*` en esta rama, porque el workflow publicaría una release con los agentes.
 - **[Decidido]** Solo leen. La decisión siempre es del usuario.
 - **[Decidido]** Evaluación con 6 a 8 casos, comparada con un script de reglas fijas.
 

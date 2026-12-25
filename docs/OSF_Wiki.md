@@ -258,3 +258,24 @@ Estado:
 > Éste (los de implementación aún no los he subido)
 
 <br><br>
+
+# 25/12/2026
+
+# **No es dia de clase**
+
+Resumen de lo hecho desde la última entrada:
+- **V2 del proyecto finalizada** y probada en Windows y Linux: ya se pueden instalar y actualizar mods desde la app, y se recupera sola si se cierra a mitad de una actualización
+- **Publicada la versión 0.1.0** en GitHub, con descargas para Windows y Linux. La app avisa cuando hay una versión nueva
+- **Empezada la parte de agentes (V3)**, por ahora solo el diseño y el plan de implementación. Serán dos agentes de solo lectura:
+    - **Revisor**: revisa un paquete de mods antes de instalarlo y avisa de posibles problemas
+    - **Doctor**: lee el log del juego y explica qué mod falla y por qué
+
+## Proyecto **[-- Enlace a GitHub (rama de agentes) --](https://github.com/DevsilonV/epsilon-modeasy-hub/tree/feature/agent)**
+
+Estado:
+- La parte de agentes irá solo en esa rama, que no se fusionará con la principal
+- No se ha iniciado la implementación de los agentes
+- Archivos de documentación actualizados:
+> Éste, `agents-version1.md`, `agents-implementation1.md` y los documentos de las versiones anteriores, que ahora también están en la rama
+
+<br><br>
