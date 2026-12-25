@@ -1,7 +1,7 @@
 # Agentes v1 (Revisor y Doctor): progreso de la implementación (backlog)
 
 Fecha: 2026-12-25
-Estado: **T1 hecha, pendiente de revisión y commit.** Siguiente: T2.
+Estado: **T1 y T2 hechas y commiteadas. T2, pendiente de revisión.** Siguiente: T3.
 
 Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 
@@ -11,10 +11,11 @@ Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 
 | Tarea | Contenido | Estado | Tests nuevos |
 |-------|-----------|--------|--------------|
-| T1 | Leer los mods (`core/Inspection/`) | **[Hecho]**, pendiente de revisión y commit | 27 |
-| T2 a T7 | Ver el plan | Pendiente | - |
+| T1 | Leer los mods (`core/Inspection/`) | **[Hecho]**, commit `5113d59` | 27 |
+| T2 | Leer el log (`core/Inspection/`) | **[Hecho]**, pendiente de revisión | 21 |
+| T3 a T7 | Ver el plan | Pendiente | - |
 
-Última verificación: `dotnet test` → **533 de 533 correctos** (375 de `core` y 158 de la interfaz); compilación completa sin advertencias.
+Última verificación: `dotnet test` → **554 de 554 correctos** (396 de `core` y 158 de la interfaz); compilación completa sin advertencias.
 
 ## T1: leer los mods
 
@@ -35,3 +36,19 @@ Dino Park ya no está instalado (solo queda `BepInEx/`): sus métodos salen como
 3. **Solo se compara el nombre del método**, no sus parámetros: si un método cambió de parámetros, no se detecta.
 4. **Un `.dll` con varios mods** da a todos los mismos métodos modificados: no se puede saber cuál es de cuál (pasa con `SillyValuables.dll`).
 5. **Un `.dll` sin ningún mod** (librería) se ignora. Uno de más de 200 MB dentro de un zip se da por ilegible.
+
+## T2: leer el log
+
+- `BepInExLog.TryRead(carpeta)`: lee `BepInEx/LogOutput.log`, también con el juego abierto. `null` si no hay log.
+- `Summary()`: versiones de BepInEx y Unity, y errores y avisos agrupados con sus números de línea. `Lines(desde, hasta)`: líneas literales, 200 como máximo.
+
+**Con los logs reales:** en REPO, 5 errores en 3 grupos y 1 aviso, con el de `SteamManager.Awake` el primero; en Dino Park, ninguno.
+
+### Decisiones de Claude pendientes de revisar
+
+1. **La fecha del log es la del archivo**, no la de su primera línea. La maqueta del Doctor decía "Log from 12/12/2026" y era un error: la última partida es del 15/12.
+2. **Límites:** se leen los primeros 20 MB (si se corta, `IsTruncated` lo indica), 100 grupos de problemas (con errores antes que avisos, y contando los omitidos), 15 líneas de detalle por problema y 1000 caracteres por línea.
+3. **Se agrupa por nivel, origen y primera línea del mensaje.** Dos errores con el mismo texto y distinta traza cuentan como uno; se guarda la primera traza.
+4. **Si el log existe pero no se puede leer**, `TryRead` lanza la excepción en vez de decir que no hay log. El Doctor (T4) tendrá que mostrar su propio aviso.
+
+**[Pendiente] Para T3:** el log de REPO contiene también un "Player ID" y un "Installation ID" de Unity, además del SteamID. El filtro de datos personales debería ocultar los tres.
