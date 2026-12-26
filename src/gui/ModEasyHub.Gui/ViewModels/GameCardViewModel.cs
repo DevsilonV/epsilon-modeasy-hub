@@ -91,6 +91,8 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
 
     // --- Datos del juego ---
 
+    public Game Game => item.Game;
+
     public Guid Id => item.Game.Id;
 
     public string Name => item.Game.Name;
@@ -104,6 +106,8 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
     /// </summary>
     public ICommand? ChangeRepoCommand { get; init; }
 
+    public ICommand? DiagnoseCommand { get; init; }
+
     public ICommand? RemoveCommand { get; init; }
 
     public ICommand? UpdateCommand { get; init; }
@@ -111,6 +115,8 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
     public ICommand? CancelUpdateCommand { get; init; }
 
     public string ChangeRepoText => Strings.ChangeRepoMenuItem;
+
+    public string DiagnoseText => Strings.DiagnoseMenuItem;
 
     public string MoreOptionsTooltip => Strings.MoreOptionsTooltip;
 

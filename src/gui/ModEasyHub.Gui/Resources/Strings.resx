@@ -83,4 +83,44 @@
   <data name="UpdateNoticeTitle" xml:space="preserve"><value>ModEasy Hub v{0} is available</value></data>
   <data name="UpdateNoticeMessage" xml:space="preserve"><value>You have v{0}.</value></data>
   <data name="UpdateNoticeLink" xml:space="preserve"><value>Download it on GitHub</value></data>
+  <data name="DiagnoseMenuItem" xml:space="preserve"><value>Diagnose problems…</value></data>
+  <data name="AiSetupTitle" xml:space="preserve"><value>AI is not set up</value></data>
+  <data name="AiSetupMessage" xml:space="preserve"><value>This feature needs an AI provider and your own API key.&#10;&#10;Set these environment variables and restart the app:&#10;{0}&#10;&#10;Everything else works without it.</value></data>
+  <data name="AiConsentTitle" xml:space="preserve"><value>Send data to an AI provider?</value></data>
+  <data name="AiConsentMessage" xml:space="preserve"><value>To review or diagnose mods, the app sends the log and the list of mods of your game to {0}.&#10;&#10;Your user name and your Steam and Unity identifiers are hidden first. The AI can only read: it never changes your game.</value></data>
+  <data name="AiConsentButton" xml:space="preserve"><value>Send and continue</value></data>
+  <data name="DiagnosisNoLogMessage" xml:space="preserve"><value>There is no BepInEx log for {0} yet. Start the game once with its mods and try again.</value></data>
+  <data name="DiagnosisLogUnreadableMessage" xml:space="preserve"><value>The BepInEx log of {0} can't be read. Check the folder's permissions and try again.</value></data>
+  <data name="DiagnosisTitle" xml:space="preserve"><value>Diagnosis of {0}</value></data>
+  <data name="DiagnosisRunningText" xml:space="preserve"><value>Investigating…</value></data>
+  <data name="DiagnosisWaitingText" xml:space="preserve"><value>Usage limit reached: the AI provider asks to wait {0} seconds…</value></data>
+  <data name="DiagnosisLogInfo" xml:space="preserve"><value>Log from {0} · Errors: {1} · Warnings: {2}</value></data>
+  <data name="DiagnosisLogDate" xml:space="preserve"><value>Log from {0}</value></data>
+  <data name="DiagnosisLogTruncated" xml:space="preserve"><value>The log is very big: only its beginning was read.</value></data>
+  <data name="DiagnosisStaleLog" xml:space="preserve"><value>The mods have changed since this log was written, so it may be out of date. Start the game once and diagnose it again.</value></data>
+  <data name="DiagnosisLikelyLabel" xml:space="preserve"><value>Probable cause</value></data>
+  <data name="DiagnosisPossibleLabel" xml:space="preserve"><value>Possibly related</value></data>
+  <data name="DiagnosisEvidence" xml:space="preserve"><value>Evidence: "{0}"</value></data>
+  <data name="DiagnosisSuggestionsTitle" xml:space="preserve"><value>What you can try</value></data>
+  <data name="DiagnosisNoProblems" xml:space="preserve"><value>No problems found in this log.</value></data>
+  <data name="DiagnosisUnproven" xml:space="preserve"><value>The AI suggested some problems but gave no real evidence for them, so they are not shown. You can try again.</value></data>
+  <data name="DiagnosisStepsTitle" xml:space="preserve"><value>Steps the agent took ({0})</value></data>
+  <data name="DiagnosisDisclaimer" xml:space="preserve"><value>AI-generated: it can be wrong. Nothing has been changed.</value></data>
+  <data name="CopyButton" xml:space="preserve"><value>Copy</value></data>
+  <data name="CloseButton" xml:space="preserve"><value>Close</value></data>
+  <data name="StepListMods" xml:space="preserve"><value>Listing the mods</value></data>
+  <data name="StepReadDependencies" xml:space="preserve"><value>Reading what {0} needs</value></data>
+  <data name="StepCheckPatches" xml:space="preserve"><value>Checking what {0} changes in the game</value></data>
+  <data name="StepGameInfo" xml:space="preserve"><value>Reading the game's versions</value></data>
+  <data name="StepLogSummary" xml:space="preserve"><value>Reading the errors in the log</value></data>
+  <data name="StepReadLogLines" xml:space="preserve"><value>Reading lines {0} to {1} of the log</value></data>
+  <data name="StepReport" xml:space="preserve"><value>Writing the report</value></data>
+  <data name="StepUnknown" xml:space="preserve"><value>Unknown step: {0}</value></data>
+  <data name="StepFailed" xml:space="preserve"><value>{0} (failed)</value></data>
+  <data name="AiErrorKeyRejected" xml:space="preserve"><value>The AI provider rejected your API key. Check the MODEASY_AI_KEY variable and restart the app.</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>You have reached the usage limit of your AI provider. Wait a while and try again.</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>The AI provider can't be reached. Check your connection and try again.</value></data>
+  <data name="AiErrorTimedOut" xml:space="preserve"><value>The AI took too long to answer. Try again or, if it keeps happening, set a faster model in MODEASY_AI_MODEL and restart the app.</value></data>
+  <data name="AiErrorNoReport" xml:space="preserve"><value>The AI finished without giving a valid report. Try again, or use another model.</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>The AI provider returned an error. Try again later; if it keeps failing, check MODEASY_AI_ENDPOINT and MODEASY_AI_MODEL.</value></data>
 </root>

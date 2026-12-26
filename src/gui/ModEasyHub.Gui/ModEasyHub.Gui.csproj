@@ -26,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\agent\ModEasyHub.Agent\ModEasyHub.Agent.csproj" />
     <ProjectReference Include="..\..\core\ModEasyHub.Core\ModEasyHub.Core.csproj" />
   </ItemGroup>
 </Project>

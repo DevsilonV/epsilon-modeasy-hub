@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using ModEasyHub.Core.Repos;
 using ModEasyHub.Gui.Resources;
@@ -61,5 +62,13 @@ public sealed class AvaloniaDialogService(Window mainWindow) : IDialogService
         var launcher = TopLevel.GetTopLevel(mainWindow)?.Launcher;
         if (launcher is not null)
             await launcher.LaunchUriAsync(new Uri(url));
+    }
+
+    public Task ShowDiagnosisAsync(DiagnosisViewModel vm) => new DiagnosisWindow { DataContext = vm }.ShowDialog(Owner);
+
+    public async Task CopyTextAsync(string text)
+    {
+        if (mainWindow.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(text);
     }
 }

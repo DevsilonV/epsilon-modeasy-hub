@@ -18,6 +18,10 @@ public enum AgentError
 /// <param name="Failed">Unknown tool, invalid arguments or an error. Always false while it is in progress.</param>
 public sealed record AgentStep(string Tool, IReadOnlyDictionary<string, string> Arguments, bool Failed = false);
 
+/// <summary>What the agent is doing now: a tool that starts, or a wait. Without either, it goes on after a wait.</summary>
+/// <param name="Wait">The provider asked to wait this long because of its usage limit.</param>
+public sealed record AgentProgress(AgentStep? Step = null, TimeSpan? Wait = null);
+
 /// <param name="ModelCalls">Answers received from the model.</param>
 public sealed record AgentUsage(int ModelCalls, long InputTokens, long OutputTokens);
 

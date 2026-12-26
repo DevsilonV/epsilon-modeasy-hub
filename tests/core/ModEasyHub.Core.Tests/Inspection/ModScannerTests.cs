@@ -195,4 +195,35 @@ public sealed class ModScannerTests : IDisposable
         Assert.Empty(mod.PatchTargets);
         Assert.Equal(["DynamicPatch"], mod.UndeclaredPatches);
     }
+
+    // --- Last change ---
+
+    private static readonly DateTime Old = new(2026, 12, 1, 10, 0, 0, DateTimeKind.Local);
+    private static readonly DateTime Recent = new(2026, 12, 20, 10, 0, 0, DateTimeKind.Local);
+
+    [Fact]
+    public void LastChange_NoFolder_ReturnsNull() => Assert.Null(ModScanner.LastChange(_dir.File("none")));
+
+    [Fact]
+    public void LastChange_DllReplaced_IsTheDateOfTheDll()
+    {
+        Mod().Save(_dir.File("plugins/Sub/Mod.dll"));
+        File.SetLastWriteTime(_dir.File("plugins/Sub/Mod.dll"), Recent);
+        Directory.SetLastWriteTime(_dir.File("plugins/Sub"), Old);
+        Directory.SetLastWriteTime(_dir.File("plugins"), Old);
+
+        Assert.Equal(Recent, ModScanner.LastChange(_dir.File("plugins")));
+    }
+
+    /// <summary>A .dll from a zip keeps its old date, and a removed one leaves nothing: only the folder changes.</summary>
+    [Fact]
+    public void LastChange_ModAddedOrRemoved_IsTheDateOfTheFolder()
+    {
+        Mod().Save(_dir.File("plugins/Sub/Mod.dll"));
+        File.SetLastWriteTime(_dir.File("plugins/Sub/Mod.dll"), Old);
+        Directory.SetLastWriteTime(_dir.File("plugins/Sub"), Recent);
+        Directory.SetLastWriteTime(_dir.File("plugins"), Old);
+
+        Assert.Equal(Recent, ModScanner.LastChange(_dir.File("plugins")));
+    }
 }

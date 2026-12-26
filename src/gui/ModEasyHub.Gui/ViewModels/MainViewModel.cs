@@ -15,9 +15,10 @@ namespace ModEasyHub.Gui.ViewModels;
 /// <param name="updater">Instala o actualiza los mods de un juego (uno cada vez).</param>
 /// <param name="appUpdates">Mira si hay una versión más nueva del programa.</param>
 /// <param name="currentVersion">Versión del programa; <c>null</c> en la versión de desarrollo ("dev").</param>
+/// <param name="diagnosis">Runs the Doctor on a game ("Diagnose problems…").</param>
 public sealed partial class MainViewModel(
     GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry, ModUpdater updater,
-    AppUpdateChecker appUpdates, AppVersion? currentVersion)
+    AppUpdateChecker appUpdates, AppVersion? currentVersion, DiagnosisLauncher diagnosis)
     : ObservableObject
 {
     /// <summary>Resultado de la última comprobación de cada repo (se acumula: una comprobación parcial no borra el resto).</summary>
@@ -44,6 +45,7 @@ public sealed partial class MainViewModel(
     [NotifyCanExecuteChangedFor(nameof(ReloadCommand))]
     [NotifyCanExecuteChangedFor(nameof(UpdateModsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelUpdateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DiagnoseCommand))]
     private bool _isBusy;
 
     partial void OnIsBusyChanged(bool value)
@@ -364,6 +366,12 @@ public sealed partial class MainViewModel(
     [RelayCommand(CanExecute = nameof(CanCancelUpdate))]
     private void CancelUpdate() => _updateCts?.Cancel();
 
+    /// <summary>Also without the .exe: the log and the mods may still be there. Not while mods are being changed.</summary>
+    private bool CanDiagnose() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanDiagnose))]
+    private Task DiagnoseAsync(GameCardViewModel card) => diagnosis.RunAsync(card.Game);
+
     private void Refresh()
     {
         Games.Clear();
@@ -380,6 +388,7 @@ public sealed partial class MainViewModel(
             {
                 ChangeRepoCommand = ChangeRepoCommand,
                 RemoveCommand = RemoveGameCommand,
+                DiagnoseCommand = DiagnoseCommand,
                 UpdateCommand = UpdateModsCommand,
                 CancelUpdateCommand = CancelUpdateCommand,
                 IsBusy = IsBusy

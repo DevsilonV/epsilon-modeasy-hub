@@ -26,4 +26,10 @@ public interface IDialogService
 
     /// <summary>Abre <paramref name="url"/> en el navegador del sistema.</summary>
     Task OpenInBrowserAsync(string url);
+
+    /// <summary>Opens the diagnosis window, which starts <paramref name="vm"/>. Returns when it is closed.</summary>
+    Task ShowDiagnosisAsync(DiagnosisViewModel vm);
+
+    /// <summary>Copies <paramref name="text"/> to the clipboard.</summary>
+    Task CopyTextAsync(string text);
 }

@@ -75,4 +75,21 @@ public sealed class FakeDialogService : IDialogService
         OpenedUrls.Add(url);
         return Task.CompletedTask;
     }
+
+    public List<DiagnosisViewModel> DiagnosesShown { get; } = [];
+
+    /// <summary>Like the real window: starts the diagnosis when it opens.</summary>
+    public async Task ShowDiagnosisAsync(DiagnosisViewModel vm)
+    {
+        DiagnosesShown.Add(vm);
+        await vm.RunAsync();
+    }
+
+    public List<string> Copied { get; } = [];
+
+    public Task CopyTextAsync(string text)
+    {
+        Copied.Add(text);
+        return Task.CompletedTask;
+    }
 }

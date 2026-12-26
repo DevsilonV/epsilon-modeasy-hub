@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+        x:Class="ModEasyHub.Gui.Views.DiagnosisWindow"
+        x:DataType="vm:DiagnosisViewModel"
+        Title="{Binding Title}"
+        Width="640" Height="560" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Styles>
+        <!-- Colors: Resources/Theme.axaml -->
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="{DynamicResource AppSecondaryTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.likely">
+            <Setter Property="Foreground" Value="{DynamicResource AppWarningBrush}" />
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="{DynamicResource AppErrorBrush}" />
+        </Style>
+    </Window.Styles>
+    <!-- Everything the AI writes goes in a TextBlock: plain text, without links -->
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary" Text="{Binding LogInfo}" TextWrapping="Wrap" />
+            <TextBlock Classes="likely" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding HasNotice}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16">
+            <Panel>
+                <!-- Working -->
+                <StackPanel Spacing="8" IsVisible="{Binding IsRunning}">
+                    <ProgressBar IsIndeterminate="True" />
+                    <TextBlock Text="{Binding RunningText}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Classes="secondary" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Report or error -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsFinished}">
+                    <TextBlock Text="{Binding Message}" Classes.error="{Binding IsError}" TextWrapping="Wrap"
+                               IsVisible="{Binding HasMessage}" />
+                    <ItemsControl ItemsSource="{Binding Findings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FindingViewModel">
+                                <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                                        CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="secondary" Classes.likely="{Binding IsLikely}" Text="{Binding Label}" />
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding Evidence}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <TextBlock Classes="secondary" Text="{Binding}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasSuggestions}">
+                        <TextBlock Text="{Binding SuggestionsTitle}" FontWeight="SemiBold" />
+                        <ItemsControl ItemsSource="{Binding Suggestions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <Expander Header="{Binding StepsTitle}" IsVisible="{Binding HasSteps}" HorizontalAlignment="Stretch">
+                        <ItemsControl ItemsSource="{Binding Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Classes="secondary" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding DisclaimerText}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Margin="0,0,16,0" IsVisible="{Binding HasReport}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" MinWidth="80"
+                        HorizontalContentAlignment="Center" IsVisible="{Binding IsRunning}" />
+                <Button Content="{Binding CopyText}" Command="{Binding CopyCommand}" MinWidth="80"
+                        HorizontalContentAlignment="Center" IsVisible="{Binding HasReport}" />
+                <Button Content="{Binding CloseText}" Command="{Binding CloseCommand}" MinWidth="80"
+                        HorizontalContentAlignment="Center" IsVisible="{Binding IsFinished}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

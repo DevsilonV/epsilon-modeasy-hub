@@ -2,6 +2,7 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using ModEasyHub.Agent;
 using ModEasyHub.Core.AppUpdates;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Icons;
@@ -40,9 +41,12 @@ public partial class App : Application
             var currentVersion = AppVersion.FromInformationalVersion(
                 typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
             var window = new MainWindow();
+            var dialogs = new AvaloniaDialogService(window);
+            var diagnosis = new DiagnosisLauncher(
+                dialogs, new ConsentStore(Path.Combine(AppDataPaths.GetDataDirectory(), "ai-consent.json")),
+                () => AgentSettings.FromEnvironment(), settings => new DoctorAgent(ModelClient.Create(settings)));
             var viewModel = new MainViewModel(
-                library, new AvaloniaDialogService(window), checker, registry, updater,
-                new AppUpdateChecker(source), currentVersion);
+                library, dialogs, checker, registry, updater, new AppUpdateChecker(source), currentVersion, diagnosis);
             window.DataContext = viewModel;
             window.Opened += async (_, _) => await viewModel.InitializeAsync();
             desktop.MainWindow = window;

@@ -10,12 +10,12 @@ public sealed class ModelClientTests
 {
     private const string Key = "sk-secret-123";
 
-    private static async Task<AgentResult> Run(FakeProvider provider)
+    private static async Task<AgentResult> Run(FakeProvider provider, IProgress<AgentProgress>? progress = null)
     {
         var client = ModelClient.Create(new AgentSettings(Key, new Uri("https://ai.example/v1/"), "flash"), provider);
         var tools = new ToolSet(AIFunctionFactory.Create(() => "Hi", "read_log"));
         return await new AgentRunner(client).RunAsync(
-            new AgentDefinition("I", "G", TimeSpan.FromSeconds(30)), tools, null, default);
+            new AgentDefinition("I", "G", TimeSpan.FromSeconds(30)), tools, progress, default);
     }
 
     [Fact]
@@ -72,6 +72,34 @@ public sealed class ModelClientTests
 
         Assert.Equal(AgentError.RateLimited, (await Run(provider)).Error);
         Assert.Equal(requests, provider.Requests.Count);
+    }
+
+    [Fact]
+    public async Task RateLimit_TellsHowLongItWaits_AndWhenItGoesOn()
+    {
+        var progress = new Recorder();
+
+        await Run(new FakeProvider(Json(HttpStatusCode.TooManyRequests, "{}", "0.01"), Json(HttpStatusCode.OK, Report)), progress);
+
+        Assert.Equal([new AgentProgress(Wait: TimeSpan.FromSeconds(0.01)), new AgentProgress()], progress.Reports);
+    }
+
+    /// <summary>It gives up at once, so there is no wait to tell.</summary>
+    [Fact]
+    public async Task RateLimit_ThatIsTooLong_DoesNotSayThatItWaits()
+    {
+        var progress = new Recorder();
+
+        await Run(new FakeProvider(Json(HttpStatusCode.TooManyRequests, "{}", "3600")), progress);
+
+        Assert.Empty(progress.Reports);
+    }
+
+    private sealed class Recorder : IProgress<AgentProgress>
+    {
+        public List<AgentProgress> Reports { get; } = [];
+
+        public void Report(AgentProgress value) => Reports.Add(value);
     }
 
     /// <summary>Gemini adds a signature to its tool calls and rejects the next request if it does not come back.</summary>

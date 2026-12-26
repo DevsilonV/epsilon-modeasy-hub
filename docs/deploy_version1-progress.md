@@ -46,7 +46,8 @@ Comprobado en local (T4): `dotnet publish` de `win-x64` y `linux-x64` da un úni
 
 ## Pendiente
 
-- **[Pendiente]** Comprobación manual (plan, T4 paso 5): probar en Windows sin .NET (de momento solo Linux), primera etiqueta `v0.1.0`, aviso con una versión compilada como `0.0.1`, etiqueta mal formada.
+- **[Hecho]** Probado en Windows y en Linux (confirmado por el desarrollador el 2026-12-26). Primera etiqueta, `v0.1.0`, creada.
+- **[Pendiente]** Resto de la comprobación manual (plan, T4 paso 5): aviso con una versión compilada como `0.0.1` y etiqueta mal formada.
 - **[Pendiente]** Detalles que señaló la revisión y no se tocaron (decide el desarrollador):
   - El aviso tapa parte de la última tarjeta hasta cerrarlo (es la opción A elegida).
   - La regex de versión acepta un salto de línea final (`$` en vez de `\z`); inofensivo con etiquetas de GitHub.

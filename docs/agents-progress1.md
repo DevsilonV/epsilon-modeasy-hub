@@ -1,7 +1,7 @@
 # Agentes v1 (Revisor y Doctor): progreso de la implementación (backlog)
 
 Fecha: 2026-12-26
-Estado: **T1, T2 y T3 hechas y commiteadas.** Siguiente: T4.
+Estado: **T1 a T4 hechas y commiteadas.** El Doctor, probado con Gemini en REPO; falta Dino Park. Siguiente: T5.
 
 Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 
@@ -13,10 +13,11 @@ Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 |-------|-----------|--------|--------------|
 | T1 | Leer los mods (`core/Inspection/`) | **[Hecho]**, commit `5113d59` | 27 |
 | T2 | Leer el log (`core/Inspection/`) | **[Hecho]**, commit `2edeb37`, aprobada | 21 |
-| T3 | Bucle del agente, herramientas y verificación de pruebas (`src/agent/`) | **[Hecho]** | 79 |
-| T4 a T7 | Ver el plan | Pendiente | - |
+| T3 | Bucle del agente, herramientas y verificación de pruebas (`src/agent/`) | **[Hecho]**, commit `e6c7651` | 79 |
+| T4 | Doctor y su ventana | **[Hecho]**, probada con Gemini en REPO | 43 |
+| T5 a T7 | Ver el plan | Pendiente | - |
 
-Última verificación: `dotnet test` → **633 de 633 correctos** (396 de `core`, 158 de la interfaz y 79 de `agent`); compilación completa sin advertencias.
+Última verificación: `dotnet test` → **676 de 676 correctos** (399 de `core`, 187 de la interfaz y 90 de `agent`); compilación completa sin advertencias.
 
 ## T1: leer los mods
 
@@ -77,3 +78,35 @@ Proyectos nuevos `ModEasyHub.Agent` y `ModEasyHub.Agent.Tests`, con `Microsoft.E
 6. **Cada resultado se corta a 40.000 caracteres**, para no agotar el límite gratuito con un log lleno de errores.
 7. **La dirección del proveedor debe ser `https`**, salvo en el propio ordenador. Si no es válida, cuenta como variable que falta.
 8. **El reintento ante un 429 es uno por ejecución**, no por llamada, y no gasta una de las 10. Si el proveedor no dice cuánto esperar, 5 segundos.
+
+## T4: Doctor
+
+- `DoctorAgent`: instrucciones del Doctor, con 120 s de límite.
+- `DiagnosisLauncher`: menú "Diagnose problems…". Comprueba, en este orden, las variables, el log y el consentimiento. Si falta algo, avisa y no envía nada.
+- `DiagnosisWindow` y `DiagnosisViewModel`: pasos en directo con "Cancel" y, después, el informe o el error.
+- `ConsentStore`: guarda la respuesta en `ai-consent.json`, en la carpeta de datos.
+- `ModScanner.LastChange` (`core`): fecha del último cambio en los mods, para avisar de un log anticuado.
+
+**Comprobado sin pantalla, con los datos reales de REPO y un modelo simulado:** informe (temas claro y oscuro), progreso, error de conexión, "Cancel" y cierre de la ventana a mitad.
+
+### Prueba con Gemini (2026-12-26)
+
+- `gemini-3.8-flash`: agotó los 120 s. No se sabe si por lentitud o por el límite de uso.
+- `gemini-3.5-flash-lite`, REPO: **correcto** en el informe revisado. REPOLib como causa probable, con dos citas reales (línea 17 del log y `check_patches`), en 3 pasos. No menciona los otros 4 errores (`PrefabRef`) ni los mods que dependen de REPOLib.
+- **[Decidido]** Mejoras a raíz de esto: la ventana dice cuánto pide esperar el proveedor (429), y el mensaje de tiempo agotado sugiere un modelo más rápido.
+
+### Falta probar (desarrollador)
+
+- [x] REPO con la clave de Gemini: señala a REPOLib como causa probable.
+- [ ] Dino Park: no debe inventar problemas. Ya no tiene `.exe`, así que solo se puede si sigue en la lista de la app.
+- [ ] Confirmar el modelo: `gemini-3.5-flash-lite` es el recomendado de momento.
+- [x] "Copy": copia el informe completo.
+
+### Decisiones de Claude pendientes de revisar
+
+1. **El consentimiento vale para un proveedor** (el dominio de la dirección). Si cambia, se vuelve a preguntar.
+2. **El Doctor funciona aunque falte el `.exe`**, si siguen el log y los mods.
+3. **"Log anticuado" tiene un margen de 1 minuto**, porque algunos mods escriben en `plugins/` al cerrar el juego.
+4. **Si se descartan todos los problemas por falta de pruebas**, lo dice, en vez de "No problems found".
+5. **Cerrar la ventana (✕ o Esc) cancela** el diagnóstico.
+6. **El aviso de falta de configuración nombra todas las variables que faltan**, no solo la clave como en la maqueta.

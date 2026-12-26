@@ -48,7 +48,7 @@ public sealed class AgentRunner(IChatClient client)
 
     /// <summary>Never throws because of the model, the provider or the tools: the reason is in <see cref="AgentResult.Error"/>.</summary>
     public async Task<AgentResult> RunAsync(
-        AgentDefinition agent, ToolSet tools, IProgress<AgentStep>? progress, CancellationToken ct)
+        AgentDefinition agent, ToolSet tools, IProgress<AgentProgress>? progress, CancellationToken ct)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(agent.TimeLimit);
@@ -74,7 +74,7 @@ public sealed class AgentRunner(IChatClient client)
     }
 
     private sealed class Run(
-        IChatClient client, AgentDefinition agent, ToolSet tools, IProgress<AgentStep>? progress, CancellationToken ct)
+        IChatClient client, AgentDefinition agent, ToolSet tools, IProgress<AgentProgress>? progress, CancellationToken ct)
     {
         private readonly long _start = Stopwatch.GetTimestamp();
         private readonly List<ChatMessage> _messages = [new(ChatRole.User, agent.Goal)];
@@ -144,7 +144,9 @@ public sealed class AgentRunner(IChatClient client)
                     if (error != AgentError.RateLimited || _retried || wait >= agent.TimeLimit - Stopwatch.GetElapsedTime(_start))
                         throw new ModelCallException(error);
                     _retried = true;
+                    progress?.Report(new AgentProgress(Wait: wait));
                     await Task.Delay(wait, ct);
+                    progress?.Report(new AgentProgress());
                 }
             }
         }
@@ -179,7 +181,7 @@ public sealed class AgentRunner(IChatClient client)
         {
             var step = new AgentStep(
                 request.Name, request.Arguments?.ToDictionary(a => a.Key, a => a.Value?.ToString() ?? "") ?? []);
-            progress?.Report(step);
+            progress?.Report(new AgentProgress(step));
             try
             {
                 if (request.Name == ReportTool)

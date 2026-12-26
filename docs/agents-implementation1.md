@@ -55,11 +55,11 @@
 
 ## T4. Doctor
 
-- [ ] Instrucciones del Doctor y `DoctorAgent.DiagnoseAsync(Game, ...)`. Sin log, no llama a la IA.
-- [ ] Menú "Diagnose problems…", desactivado mientras se actualizan mods; progreso con los pasos y "Cancel".
-- [ ] Ventana del informe según la maqueta: prueba, qué intentar, pasos, fecha del log, "AI-generated: it can be wrong", "Copy" y "Close". Texto plano.
-- [ ] Avisos: faltan variables, consentimiento (se guarda en la carpeta de datos), sin log, log anterior a los mods y cada error de T3.
-- [ ] Tests de ViewModel para cada aviso, el log limpio y el consentimiento rechazado (se vuelve a preguntar al pulsar).
+- [x] Instrucciones del Doctor y `DoctorAgent.DiagnoseAsync(Game, ...)`. Sin log, no llama a la IA.
+- [x] Menú "Diagnose problems…", desactivado mientras se actualizan mods; progreso con los pasos y "Cancel".
+- [x] Ventana del informe según la maqueta: prueba, qué intentar, pasos, fecha del log, "AI-generated: it can be wrong", "Copy" y "Close". Texto plano.
+- [x] Avisos: faltan variables, consentimiento (se guarda en la carpeta de datos), sin log, log anterior a los mods y cada error de T3.
+- [x] Tests de ViewModel para cada aviso, el log limpio y el consentimiento rechazado (se vuelve a preguntar al pulsar).
 - [ ] **Tú pruebas:** REPO y Dino Park con tu clave de Gemini. Aquí elegimos el modelo Flash, según cuál use bien las herramientas.
 - Commit sugerido: `Diagnose a game's mods from its log`
 

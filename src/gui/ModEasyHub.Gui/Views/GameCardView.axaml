@@ -48,7 +48,7 @@
                     </Canvas>
                 </Viewbox>
             </StackPanel>
-            <!-- Nombre con el menú de la tarjeta al lado: cambiar de repo y quitar el juego -->
+            <!-- Nombre con el menú de la tarjeta al lado: cambiar de repo, diagnosticar y quitar el juego -->
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Grid.Column="0" Classes.notfound="{Binding IsNotFound}"
                            Text="{Binding Name}" TextAlignment="Center" VerticalAlignment="Center"
@@ -61,6 +61,9 @@
                         <MenuFlyout>
                             <MenuItem Header="{Binding ChangeRepoText}"
                                       Command="{Binding ChangeRepoCommand}"
+                                      CommandParameter="{Binding}" />
+                            <MenuItem Header="{Binding DiagnoseText}"
+                                      Command="{Binding DiagnoseCommand}"
                                       CommandParameter="{Binding}" />
                             <MenuItem Header="{Binding RemoveText}"
                                       Command="{Binding RemoveCommand}"

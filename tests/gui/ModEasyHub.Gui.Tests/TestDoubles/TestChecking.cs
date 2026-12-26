@@ -1,3 +1,4 @@
+using ModEasyHub.Agent;
 using ModEasyHub.Core.AppUpdates;
 using ModEasyHub.Core.Games;
 using ModEasyHub.Core.Mods;
@@ -27,11 +28,15 @@ public sealed class TestChecking : IDisposable
 
     /// <param name="currentVersion">Versión del programa; por defecto <c>null</c> ("dev"), que no consulta GitHub, así
     /// <see cref="FakeReleaseSource.TotalCalls"/> solo cuenta los repos de mods.</param>
-    public MainViewModel CreateViewModel(GameLibrary library, IDialogService dialogs, AppVersion? currentVersion = null) =>
+    public MainViewModel CreateViewModel(GameLibrary library, IDialogService dialogs, AppVersion? currentVersion = null,
+        DiagnosisLauncher? diagnosis = null) =>
         new(library, dialogs,
             new ReleaseChecker(Source, Registry, new JsonRepoCacheStore(CacheFile)), Registry,
             new ModUpdater(library, Registry, Source, new PackageInstaller(), DownloadsDirectory),
-            new AppUpdateChecker(Source), currentVersion);
+            new AppUpdateChecker(Source), currentVersion,
+            diagnosis ?? new DiagnosisLauncher(
+                dialogs, new ConsentStore(Path.Combine(_dir, "consent.json")),
+                () => AgentSettings.FromEnvironment(_ => null), _ => throw new InvalidOperationException("No AI in this test.")));
 
     public void Dispose()
     {

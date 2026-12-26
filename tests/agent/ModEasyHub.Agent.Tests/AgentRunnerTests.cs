@@ -137,14 +137,14 @@ public sealed class AgentRunnerTests
         var steps = new List<string>();
 
         await new AgentRunner(new FakeModel(Calls("read_log"), Reports()))
-            .RunAsync(Agent, Tools, new Immediate(s => steps.Add(s.Tool)), default);
+            .RunAsync(Agent, Tools, new Immediate(p => steps.Add(p.Step!.Tool)), default);
 
         Assert.Equal(["read_log"], steps);
     }
 
-    private sealed class Immediate(Action<AgentStep> report) : IProgress<AgentStep>
+    private sealed class Immediate(Action<AgentProgress> report) : IProgress<AgentProgress>
     {
-        public void Report(AgentStep value) => report(value);
+        public void Report(AgentProgress value) => report(value);
     }
 
     // --- Limits ---

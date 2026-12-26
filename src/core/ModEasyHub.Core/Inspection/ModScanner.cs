@@ -46,6 +46,29 @@ public static class ModScanner
             select (name[PluginsPrefix.Length..], (Func<Stream>)(() => ReadToMemory(entry))));
     }
 
+    /// <summary>
+    /// When the mods in a plugins/ folder last changed (local time). It also looks at the folders: a .dll from a zip
+    /// keeps its old date, and a removed one leaves no other trace. Null if there is no folder or it cannot be read.
+    /// </summary>
+    public static DateTime? LastChange(string pluginsPath)
+    {
+        if (!Directory.Exists(pluginsPath))
+            return null;
+
+        try
+        {
+            return Directory.EnumerateDirectories(pluginsPath, "*", AllDlls)
+                .Select(Directory.GetLastWriteTime)
+                .Concat(Directory.EnumerateFiles(pluginsPath, "*.dll", AllDlls).Select(File.GetLastWriteTime))
+                .Append(Directory.GetLastWriteTime(pluginsPath))
+                .Max();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     private static ModScan Scan(IEnumerable<(string File, Func<Stream> Open)> dlls)
     {
         var mods = new List<InspectedMod>();
