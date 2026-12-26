@@ -261,7 +261,7 @@ Estado:
 
 # 25/12/2026
 
-# **No es dia de clase**
+# **Navidades**
 
 Desde la última entrada acabé la v2 del proyecto (ya se pueden instalar y actualizar mods desde la app, probado en Windows y Linux) y publiqué la versión 0.1.0 en GitHub
 
@@ -280,5 +280,44 @@ Estado:
 - Siguiente paso: el bucle del agente y la conexión con el modelo de IA
 - Archivos de documentación actualizados:
 > Éste, `agents-version1.md`, `agents-implementation1.md`, `agents-progress1.md` y los documentos de las versiones anteriores
+
+<br><br>
+
+# 26/12/2026
+
+# **Navidades**
+
+Seguí desde donde lo dejé ayer (empecé con la tarea 3) y llegué hasta la tarea 4 de momento (durante la mañana).
+
+Parece que el agente "doctor" funciona:
+- Lee los logs y te dice qué ha encontrado mal
+
+>Diagnosis of REPO
+>Log from Dec 15, 2026 09:50 · Errors: 5 · Warnings: 1
+>
+>[Probable cause] REPOLib is incompatible with the current game version
+>The REPOLib mod tries to patch a method named SteamManager.Awake that does not exist in the current game version, causing the mod to fail.
+>Evidence: "Error from Unity Log, 1 time, line 17: ArgumentException: Undefined target method for patch method static void REPOLib.Patches.>SteamManagerPatch::AwakePatch(SteamManager __instance)"
+>Evidence: "REPOLib (REPOLib.dll): missing in the game: SteamManager.Awake"
+>
+>What you can try
+>1. Check if there is an update for REPOLib that supports your game version.
+>
+>Steps the agent took (3)
+>- Reading the errors in the log
+>- Checking what REPOLib changes in the game
+>- Listing the mods
+>
+>AI-generated: it can be wrong. Nothing has been changed.
+
+El programa ahora pide una API-KEY, un proveedor de modelos y un modelo. Mis pruebas están hechas con un modelo gratuito de Gemini
+
+## Proyecto **[-- Enlace a GitHub (rama de agentes) --](https://github.com/DevsilonV/epsilon-modeasy-hub/tree/feature/agent)**
+
+Estado:
+- El Doctor funciona, de momento probado sólo con REPO
+- Siguiente paso: el Revisor, que avisa de problemas antes de instalar un paquete
+- Archivos de documentación actualizados:
+> Éste, `agents-implementation1.md` y `agents-progress1.md`
 
 <br><br>
