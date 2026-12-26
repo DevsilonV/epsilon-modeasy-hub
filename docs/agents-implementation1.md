@@ -44,13 +44,13 @@
 
 ## T3. Bucle del agente (`src/agent/ModEasyHub.Agent`, tests en `tests/agent/`)
 
-- [ ] Crear los dos proyectos, añadirlos a la solución y quitar los `DELETE_ME.md`.
-- [ ] `AgentSettings.FromEnvironment(...)` devuelve la configuración o las variables que faltan.
-- [ ] `Redactor.Clean(string)`: oculta el usuario en `/home/x`, `C:\Users\x` y `Z:\home\x`, y los SteamID de 17 cifras. Se aplica a todo resultado de herramienta, en un único punto.
-- [ ] `AgentRunner.RunAsync(AgentDefinition, ToolSet, IProgress<AgentStep>?, CancellationToken)` devuelve `AgentResult(AgentReport? Report, Steps, AgentError? Error, Usage)`. Errores: `KeyRejected`, `RateLimited`, `Network`, `TimedOut`, `NoReport`, `Cancelled`.
-- [ ] `Finding(Title, Severity, Reason, Evidence, Suggestion)`, con `Evidence(ResultId, Quote)`. `EvidenceChecker` descarta citas que no estén literalmente en ese resultado, y los problemas que se queden sin ninguna.
-- [ ] Herramientas del diseño, sobre T1 y T2.
-- [ ] Tests con modelo falso: informe normal, última llamada solo con `submit_report`, texto sin informe, herramienta desconocida, argumentos inválidos, 429 con y sin tiempo para reintentar, tiempo agotado, cancelación, cita inventada, y que la clave no salga en ningún error.
+- [x] Crear los dos proyectos, añadirlos a la solución y quitar los `DELETE_ME.md`.
+- [x] `AgentSettings.FromEnvironment(...)` devuelve la configuración o las variables que faltan.
+- [x] `Redactor.Clean(string)`: oculta el usuario en `/home/x`, `C:\Users\x` y `Z:\home\x`, los SteamID de 17 cifras y el "Player ID" y el "Installation ID" de Unity. Se aplica a todo resultado de herramienta, en un único punto.
+- [x] `AgentRunner.RunAsync(AgentDefinition, ToolSet, IProgress<AgentStep>?, CancellationToken)` devuelve `AgentResult(AgentReport? Report, Steps, AgentError? Error, Usage)`. Errores: `KeyRejected`, `RateLimited`, `Network`, `TimedOut`, `NoReport`, `Cancelled`, `ProviderError`.
+- [x] `Finding(Title, Severity, Reason, Evidence, Suggestion)`, con `Evidence(ResultId, Quote)`. `EvidenceChecker` descarta citas que no estén literalmente en ese resultado, y los problemas que se queden sin ninguna.
+- [x] Herramientas del diseño, sobre T1 y T2.
+- [x] Tests con modelo falso: informe normal, última llamada solo con `submit_report`, texto sin informe, herramienta desconocida, argumentos inválidos, 429 con y sin tiempo para reintentar, tiempo agotado, cancelación, cita inventada, y que la clave no salga en ningún error.
 - Commit sugerido: `Add the agent loop, read-only tools and evidence check`
 
 ## T4. Doctor
