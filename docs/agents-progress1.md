@@ -1,7 +1,7 @@
 # Agentes v1 (Revisor y Doctor): progreso de la implementación (backlog)
 
-Fecha: 2026-12-26
-Estado: **T1 a T4 hechas y commiteadas.** El Doctor, probado con Gemini en REPO; falta Dino Park. Siguiente: T5.
+Fecha: 2026-12-28
+Estado: **T1 a T5 hechas y commiteadas.** El Doctor, probado con Gemini en REPO; falta Dino Park. Siguiente: T6.
 
 Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 
@@ -15,9 +15,10 @@ Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 | T2 | Leer el log (`core/Inspection/`) | **[Hecho]**, commit `2edeb37`, aprobada | 21 |
 | T3 | Bucle del agente, herramientas y verificación de pruebas (`src/agent/`) | **[Hecho]**, commit `e6c7651` | 79 |
 | T4 | Doctor y su ventana | **[Hecho]**, probada con Gemini en REPO | 43 |
-| T5 a T7 | Ver el plan | Pendiente | - |
+| T5 | Paso de revisión en `ModUpdater` (`core/Mods/`) | **[Hecho]** | 10 |
+| T6 y T7 | Ver el plan | Pendiente | - |
 
-Última verificación: `dotnet test` → **676 de 676 correctos** (399 de `core`, 187 de la interfaz y 90 de `agent`); compilación completa sin advertencias.
+Última verificación: `dotnet test` → **686 de 686 correctos** (409 de `core`, 187 de la interfaz y 90 de `agent`); compilación completa sin advertencias.
 
 ## T1: leer los mods
 
@@ -110,3 +111,18 @@ Proyectos nuevos `ModEasyHub.Agent` y `ModEasyHub.Agent.Tests`, con `Microsoft.E
 4. **Si se descartan todos los problemas por falta de pruebas**, lo dice, en vez de "No problems found".
 5. **Cerrar la ventana (✕ o Esc) cancela** el diagnóstico.
 6. **El aviso de falta de configuración nombra todas las variables que faltan**, no solo la clave como en la maqueta.
+
+## T5: paso de revisión en `ModUpdater`
+
+- `IPackageReviewer.ReviewAsync(juego, zip, ct)` devuelve `Install` o `Cancel`. Es un parámetro opcional de `ModUpdater` y no menciona la IA.
+- Orden: descargar, validar, espacio, **revisar**, `Recover`, `Stage`, instalar. Fase nueva: `UpdatePhase.Reviewing`.
+- La app todavía no pasa ningún revisor, así que se comporta igual que antes. Se conecta en T6.
+
+### Decisiones de Claude pendientes de revisar
+
+1. **Si el revisor decide no instalar, el resultado es `Cancelled`**, el mismo que cuando cancela el usuario. No hay un error nuevo.
+2. **La cancelación del usuario gana siempre**, aunque el revisor acepte o falle en ese mismo momento. Si el revisor se cancela solo (por ejemplo, por su límite de tiempo), se instala.
+3. **Con revisor, la fase "Installing" empieza después de la revisión.** Mientras se valida el zip se sigue viendo la descarga al 100 %. Sin revisor, las fases salen como antes.
+4. **`ModUpdater` no corta a un revisor que ignore la cancelación:** espera a que termine. El de T6 debe respetarla.
+
+**Para T6:** `GameCardViewModel.ReportProgress` trata como instalación cualquier fase que no sea la descarga; hay que añadirle `Reviewing`, con "Skip review" y "Cancel".

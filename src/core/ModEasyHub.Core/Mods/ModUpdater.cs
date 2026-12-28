@@ -3,9 +3,9 @@ using ModEasyHub.Core.Repos;
 
 namespace ModEasyHub.Core.Mods;
 
-public enum UpdatePhase { Downloading, Installing }
+public enum UpdatePhase { Downloading, Reviewing, Installing }
 
-/// <param name="Bytes">Bytes downloaded so far (while installing, the whole zip).</param>
+/// <param name="Bytes">Bytes downloaded so far (while reviewing and installing, the whole zip).</param>
 /// <param name="TotalBytes">Size of the zip as GitHub gives it.</param>
 public sealed record UpdateProgress(UpdatePhase Phase, long Bytes, long TotalBytes);
 
@@ -29,7 +29,7 @@ public enum UpdateError
     /// <summary>The download failed (network, disk in the data folder…).</summary>
     DownloadFailed,
 
-    /// <summary>The user cancelled the download.</summary>
+    /// <summary>The user cancelled the download or the review, or the reviewer decided not to install.</summary>
     Cancelled,
 
     /// <summary>The zip broke the package rules: see <see cref="UpdateResult.Validation"/>.</summary>
@@ -59,18 +59,21 @@ public sealed record UpdateResult(UpdateError? Error, PackageValidation? Validat
 }
 
 /// <summary>
-/// Updates a game's mods from its repo: download, validate, stage, install and mark installed.
+/// Updates a game's mods from its repo: download, validate, review (optional), stage, install
+/// and mark installed.
 /// One update at a time. Uses the release from the last check (the registry): it does not ask
 /// GitHub again before downloading.
 /// </summary>
 /// <param name="freeSpace">Free bytes in the drive of a folder; by default, from <see cref="DriveInfo"/>.</param>
+/// <param name="reviewer">Looks at each valid package before it is installed; by default, no review.</param>
 public sealed class ModUpdater(
     GameLibrary library,
     RepoRegistry registry,
     IReleaseSource source,
     PackageInstaller installer,
     string downloadDirectory,
-    Func<string, long>? freeSpace = null)
+    Func<string, long>? freeSpace = null,
+    IPackageReviewer? reviewer = null)
 {
     /// <summary>Free space required beyond the uncompressed package.</summary>
     public const long SpaceMargin = 100L * 1024 * 1024;
@@ -82,7 +85,7 @@ public sealed class ModUpdater(
 
     /// <summary>
     /// Updates the game's mods. Never throws: every problem is in the result. <paramref name="ct"/>
-    /// only cancels the download; once installing starts, it runs to the end.
+    /// only cancels the download and the review; once installing starts, it runs to the end.
     /// </summary>
     public async Task<UpdateResult> UpdateAsync(Guid gameId, IProgress<UpdateProgress>? progress, CancellationToken ct)
     {
@@ -155,10 +158,28 @@ public sealed class ModUpdater(
             if (downloadError is not null)
                 return new UpdateResult(downloadError);
 
+            // Without a reviewer the install starts here; with one, once the package is accepted.
+            if (reviewer is null)
+                ReportInstalling();
+
+            var packageError = await Task.Run(() => CheckPackage(game, zipPath), CancellationToken.None);
+            if (packageError is not null)
+                return packageError;
+
+            if (reviewer is not null)
+            {
+                progress?.Report(new UpdateProgress(UpdatePhase.Reviewing, asset.Size, asset.Size));
+                if (!await IsAcceptedAsync(reviewer, game, zipPath, ct))
+                    return new UpdateResult(UpdateError.Cancelled);
+                ReportInstalling();
+            }
+
             // From here on the token is ignored: an install is never left half-done by a cancel.
-            progress?.Report(new UpdateProgress(UpdatePhase.Installing, asset.Size, asset.Size));
             var package = new InstalledPackage(entry.Release.Id, entry.Release.Tag, asset.Digest);
             return await Task.Run(() => Install(game, zipPath, package), CancellationToken.None);
+
+            void ReportInstalling() =>
+                progress?.Report(new UpdateProgress(UpdatePhase.Installing, asset.Size, asset.Size));
         }
         finally
         {
@@ -189,7 +210,26 @@ public sealed class ModUpdater(
         }
     }
 
-    private UpdateResult Install(Game game, string zipPath, InstalledPackage package)
+    /// <summary>False if the reviewer or the user cancelled. A review that fails accepts the package.</summary>
+    private static async Task<bool> IsAcceptedAsync(
+        IPackageReviewer reviewer, Game game, string zipPath, CancellationToken ct)
+    {
+        var decision = ReviewDecision.Install;
+        try
+        {
+            decision = await reviewer.ReviewAsync(game, zipPath, ct);
+        }
+        catch (Exception)
+        {
+            // The review is only advice: without it, the update goes on as if there were no reviewer.
+        }
+
+        // The user's cancel wins, whatever the reviewer did with the token.
+        return decision == ReviewDecision.Install && !ct.IsCancellationRequested;
+    }
+
+    /// <summary>The problem that prevents installing the package, or null. Changes nothing.</summary>
+    private UpdateResult? CheckPackage(Game game, string zipPath)
     {
         var validation = PackageValidator.Validate(zipPath);
         if (!validation.IsValid)
@@ -198,6 +238,11 @@ public sealed class ModUpdater(
         if (!HasEnoughSpace(game.FolderPath, validation.UncompressedBytes))
             return new UpdateResult(UpdateError.NotEnoughSpace, validation);
 
+        return null;
+    }
+
+    private UpdateResult Install(Game game, string zipPath, InstalledPackage package)
+    {
         // Leftovers of an interrupted install are dealt with before staging over them.
         var recovery = installer.Recover(game.FolderPath);
         if (recovery.Kind == RecoveryKind.Failed)

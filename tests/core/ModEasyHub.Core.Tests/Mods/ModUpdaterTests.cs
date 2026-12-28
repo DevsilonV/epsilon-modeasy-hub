@@ -21,6 +21,7 @@ public sealed class ModUpdaterTests : IDisposable
     private readonly Game _game;
     private Func<string, long>? _freeSpace;
     private Action<InstallStep>? _installerHook;
+    private FakePackageReviewer? _reviewer;
 
     public ModUpdaterTests()
     {
@@ -41,7 +42,7 @@ public sealed class ModUpdaterTests : IDisposable
     public void Dispose() => _temp.Dispose();
 
     private ModUpdater Updater() =>
-        new(_library, _registry, _source, new PackageInstaller(_installerHook), _downloads, _freeSpace);
+        new(_library, _registry, _source, new PackageInstaller(_installerHook), _downloads, _freeSpace, _reviewer);
 
     private static byte[] ZipBytes(ZipBuilder zip)
     {
@@ -436,5 +437,147 @@ public sealed class ModUpdaterTests : IDisposable
 
         Assert.Equal(UpdateError.FilesInUse, result.Error);
         Assert.Equal(v11, StoredGame().Installed);
+    }
+
+    [Fact]
+    public async Task Update_ReviewerAccepts_GetsGameAndZipThenInstalls()
+    {
+        Game? reviewed = null;
+        byte[]? zip = null;
+        var installedDuringReview = true;
+        _reviewer = new FakePackageReviewer((game, zipPath, _) =>
+        {
+            reviewed = game;
+            zip = File.ReadAllBytes(zipPath);
+            installedDuringReview = Directory.Exists(Path.Combine(_gameFolder, "BepInEx"));
+            return Task.FromResult(ReviewDecision.Install);
+        });
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(_game.Id, reviewed?.Id);
+        Assert.Equal(_source.Downloads[ZipUrl], zip);
+        Assert.False(installedDuringReview);
+        Assert.True(GameFile("BepInEx/plugins/A.dll"));
+        Assert.True(DownloadsEmpty());
+    }
+
+    [Fact]
+    public async Task Update_WithReviewer_ReportsReviewingBeforeInstalling()
+    {
+        _reviewer = new FakePackageReviewer(ReviewDecision.Install);
+        var log = new ProgressLog();
+
+        await Updater().UpdateAsync(_game.Id, log, CancellationToken.None);
+
+        Assert.Equal([UpdatePhase.Downloading, UpdatePhase.Reviewing, UpdatePhase.Installing],
+            log.Reports.Select(r => r.Phase).Distinct());
+    }
+
+    [Fact]
+    public async Task Update_ReviewerCancels_CancelledGameUntouchedZipDeleted()
+    {
+        // An interrupted install is pending: the review comes before recovering it.
+        LeaveInterruptedInstall(InstallStep.OldMoved, new InstalledPackage(11, "v11", "sha256:v11"));
+        _reviewer = new FakePackageReviewer(ReviewDecision.Cancel);
+        var before = FolderSnapshot.Take(_gameFolder);
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        AssertCancelledAndUntouched(result, before);
+    }
+
+    [Fact]
+    public async Task Update_CancelDuringReview_CancelledGameUntouchedZipDeleted()
+    {
+        using var cts = new CancellationTokenSource();
+        _reviewer = new FakePackageReviewer(async (_, _, ct) =>
+        {
+            cts.Cancel();
+            await Task.Delay(Timeout.Infinite, ct);
+            return ReviewDecision.Install;
+        });
+        var before = FolderSnapshot.Take(_gameFolder);
+
+        var result = await Updater().UpdateAsync(_game.Id, null, cts.Token).WaitAsync(TimeSpan.FromSeconds(10));
+
+        AssertCancelledAndUntouched(result, before);
+    }
+
+    [Fact]
+    public async Task Update_CancelJustAsReviewAccepts_Cancelled()
+    {
+        using var cts = new CancellationTokenSource();
+        _reviewer = new FakePackageReviewer((_, _, _) =>
+        {
+            cts.Cancel();
+            return Task.FromResult(ReviewDecision.Install);
+        });
+        var before = FolderSnapshot.Take(_gameFolder);
+
+        var result = await Updater().UpdateAsync(_game.Id, null, cts.Token);
+
+        AssertCancelledAndUntouched(result, before);
+    }
+
+    [Fact]
+    public async Task Update_CancelOnceInstalling_InstallsAnyway()
+    {
+        using var cts = new CancellationTokenSource();
+        _reviewer = new FakePackageReviewer(ReviewDecision.Install);
+        _installerHook = _ => cts.Cancel();
+
+        var result = await Updater().UpdateAsync(_game.Id, null, cts.Token);
+
+        Assert.Equal(1, _reviewer.Calls);
+        Assert.True(cts.IsCancellationRequested);
+        Assert.True(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData(typeof(InvalidOperationException))]
+    [InlineData(typeof(OperationCanceledException))] // its own timeout, not the user
+    public async Task Update_ReviewerThrows_InstallsAnyway(Type exception)
+    {
+        _reviewer = new FakePackageReviewer((_, _, _) => throw (Exception)Activator.CreateInstance(exception)!);
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.Equal(1, _reviewer.Calls);
+        Assert.True(result.IsSuccess);
+        Assert.True(GameFile("BepInEx/plugins/A.dll"));
+    }
+
+    [Fact]
+    public async Task Update_InvalidPackage_NotReviewed()
+    {
+        PublishRelease(ZipBytes(new ZipBuilder().Add("BepInEx/core/BepInEx.dll").Add("readme.txt")));
+        _reviewer = new FakePackageReviewer(ReviewDecision.Install);
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.Equal(UpdateError.InvalidPackage, result.Error);
+        Assert.Equal(0, _reviewer.Calls);
+    }
+
+    [Fact]
+    public async Task Update_NotEnoughSpace_NotReviewed()
+    {
+        _freeSpace = _ => 0;
+        _reviewer = new FakePackageReviewer(ReviewDecision.Install);
+
+        var result = await Updater().UpdateAsync(_game.Id, null, CancellationToken.None);
+
+        Assert.Equal(UpdateError.NotEnoughSpace, result.Error);
+        Assert.Equal(0, _reviewer.Calls);
+    }
+
+    private void AssertCancelledAndUntouched(UpdateResult result, Dictionary<string, string> before)
+    {
+        Assert.Equal(UpdateError.Cancelled, result.Error);
+        Assert.Equal(before, FolderSnapshot.Take(_gameFolder));
+        Assert.Null(StoredGame().Installed);
+        Assert.True(DownloadsEmpty());
     }
 }
