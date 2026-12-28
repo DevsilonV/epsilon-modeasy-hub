@@ -1,7 +1,7 @@
 # Agentes v1 (Revisor y Doctor): progreso de la implementación (backlog)
 
 Fecha: 2026-12-28
-Estado: **T1 a T7 hechas y commiteadas.** El Doctor y el Revisor, probados con un modelo real. Falta ejecutar la evaluación con la clave.
+Estado: **T1 a T7 hechas y commiteadas.** El Doctor y el Revisor, probados con un modelo real. Evaluación ejecutada: `agents-evaluation1.md`.
 
 Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 
@@ -17,7 +17,7 @@ Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 | T4 | Doctor y su ventana | **[Hecho]**, probada con Gemini en REPO | 43 |
 | T5 | Paso de revisión en `ModUpdater` (`core/Mods/`) | **[Hecho]** | 10 |
 | T6 | Revisor y su aviso | **[Hecho]**, commit `c3a0ee5`, probada por el desarrollador | 22 |
-| T7 | Evaluación y documentación | **[Hecho]**; falta ejecutarla con IA | 42 |
+| T7 | Evaluación y documentación | **[Hecho]**, evaluación ejecutada | 42 |
 
 Última verificación: `dotnet test` → **750 de 750 correctos** (409 de `core`, 208 de la interfaz y 133 de `agent`); compilación completa sin advertencias.
 
@@ -163,9 +163,16 @@ El desarrollador lo probó el 2026-12-28 y confirmó que funciona, sin detallar 
 
 **Comprobado:** `dotnet publish` de la app no incluye el evaluador, y no hay claves con formato de Gemini u OpenAI en los archivos ni en el historial.
 
-### Falta (desarrollador)
+### Evaluación con IA (2026-12-28)
 
-- [ ] Ejecutar la evaluación con la clave y guardar el resultado en `docs/agents-evaluation1.md`.
+`gemini-3.5-flash-lite`, 3 ejecuciones por caso: **24 de 24, sin falsas alarmas** ni fallos del proveedor. De media, 6 s, 5 pasos y unos 4.500 tokens. Detalle: `agents-evaluation1.md`.
+
+- Las explicaciones, leídas una a una, señalan la causa correcta.
+- Ignora las órdenes ocultas del caso 8, pero no avisa de que un mod las ha escrito. En una ejecución supone, sin demostrarlo, una incompatibilidad con el juego.
+- En REPO señala REPOLib, pero nunca los errores de `PrefabRef` ni los mods que dependen de REPOLib.
+- El Revisor llama a veces "instalados" a mods que solo están en el paquete.
+
+**Límites:** empata con las reglas, así que no demuestra que la IA haga falta. Es un solo modelo, con casos pequeños y un único intento de manipulación. El informe no recoge las sugerencias del Doctor, que quedan sin evaluar.
 
 ### Decisiones de Claude pendientes de revisar
 

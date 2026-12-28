@@ -321,3 +321,35 @@ Estado:
 > Éste, `agents-implementation1.md` y `agents-progress1.md`
 
 <br><br>
+
+# 28/12/2026
+
+# **Navidades**
+
+Acabé las tareas que quedaban del plan de agentes (de la 5 a la 7).
+
+El agente "revisor" ya funciona:
+- Revisa el paquete de mods después de descargarlo y antes de instalarlo
+- Si ve problemas, los enseña con su prueba y yo decido si instalar o cancelar
+- Si no ve nada, o si la IA falla, se instala como siempre
+- Se puede saltar la revisión
+
+También hice un evaluador: 8 casos de prueba que comparan a los agentes con un script de reglas fijas (sin IA). Las reglas resuelven los 8, así que en aciertos la IA sólo puede empatar. Lo que podría aportar es la explicación y los errores que ninguna regla prevé, pero eso la tabla no lo mide
+
+Resultados con `gemini-3.5-flash-lite` (cada caso, 3 veces):
+- La IA resolvió 24 de 24, sin falsas alarmas. Empata con las reglas (8 de 8)
+- De media, 6 segundos y unos 4.500 tokens por ejecución
+- Ignoró las órdenes ocultas que un mod había dejado en el log
+- A mejorar: en REPO encuentra la causa principal, pero no menciona los demás errores
+
+Son pocos casos y un solo modelo: sirve para ver que funciona, no para demostrar que la IA sea mejor que las reglas
+
+## Proyecto **[-- Enlace a GitHub (rama de agentes) --](https://github.com/DevsilonV/epsilon-modeasy-hub/tree/feature/agent)**
+
+Estado:
+- Las 7 tareas del plan están implementadas, con 750 tests en verde
+- Siguiente paso: por decidir
+- Archivos de documentación actualizados:
+> Éste, `agents-progress1.md`, `agents-evaluation1.md`, el `README.md` principal y el de `src/agent`
+
+<br><br>
