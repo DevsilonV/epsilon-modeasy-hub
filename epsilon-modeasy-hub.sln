@@ -31,6 +31,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agent", "agent", "{3F5D9577
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModEasyHub.Agent.Tests", "tests\agent\ModEasyHub.Agent.Tests\ModEasyHub.Agent.Tests.csproj", "{E75BD401-8C1A-47BE-B0ED-660CECAB264C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ModEasyHub.Agent.Eval", "src\agent\ModEasyHub.Agent.Eval\ModEasyHub.Agent.Eval.csproj", "{4D8C2193-D8AB-4EB0-B880-32A9152161F2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -113,6 +115,18 @@ Global
 		{E75BD401-8C1A-47BE-B0ED-660CECAB264C}.Release|x64.Build.0 = Release|Any CPU
 		{E75BD401-8C1A-47BE-B0ED-660CECAB264C}.Release|x86.ActiveCfg = Release|Any CPU
 		{E75BD401-8C1A-47BE-B0ED-660CECAB264C}.Release|x86.Build.0 = Release|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Debug|x64.Build.0 = Debug|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Debug|x86.Build.0 = Debug|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Release|x64.ActiveCfg = Release|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Release|x64.Build.0 = Release|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Release|x86.ActiveCfg = Release|Any CPU
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -130,5 +144,6 @@ Global
 		{852CD55E-2A4B-4E30-A917-C59EE9B21A31} = {096B6098-F141-7114-B090-72D1899D8853}
 		{3F5D9577-2D48-185C-8C74-19600C8AE53C} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{E75BD401-8C1A-47BE-B0ED-660CECAB264C} = {3F5D9577-2D48-185C-8C74-19600C8AE53C}
+		{4D8C2193-D8AB-4EB0-B880-32A9152161F2} = {096B6098-F141-7114-B090-72D1899D8853}
 	EndGlobalSection
 EndGlobal

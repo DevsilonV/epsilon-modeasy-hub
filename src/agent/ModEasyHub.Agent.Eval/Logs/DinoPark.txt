@@ -1,0 +1,20 @@
+[Message:   BepInEx] BepInEx 5.4.23.6 - Very Safe Dino Park (12/5/2026 5:59:22 PM)
+[Info   :   BepInEx] Running under Unity v6000.3.24.5143451
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.6]
+[Info   :   BepInEx] 1 patcher plugin loaded
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 1 plugin to load
+[Info   :   BepInEx] Loading [PraxahMoreDinoPlayers 1.0.0]
+[Info   :PraxahMoreDinoPlayers] Limite de jugadores: 8
+[Message:   BepInEx] Chainloader startup complete
+[Info   :PraxahMoreDinoPlayers] Photon PlayerCount por defecto: 12 -> 8
+[Info   :PraxahMoreDinoPlayers] Creando sesion con PlayerCount=8
+[Info   :PraxahMoreDinoPlayers] Sesion iniciada. Ok=True. Photon MaxPlayers=8
+[Info   :PraxahMoreDinoPlayers] MaxPlayersPerSession: 8 -> 8

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Console tool for development: measures the agents with a real model. The app does not reference it, so it is
+       not in the releases. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModEasyHub.Agent\ModEasyHub.Agent.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Logs\*.txt" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Generators of fake games, mods and packages, shared with the tests. -->
+  <ItemGroup>
+    <Compile Include="..\..\..\tests\core\ModEasyHub.Core.Tests\TestDoubles\TempDir.cs" Link="Shared\TempDir.cs" />
+    <Compile Include="..\..\..\tests\core\ModEasyHub.Core.Tests\TestDoubles\TestAssembly.cs" Link="Shared\TestAssembly.cs" />
+    <Compile Include="..\..\..\tests\core\ModEasyHub.Core.Tests\TestDoubles\ModAttributeStubs.cs" Link="Shared\ModAttributeStubs.cs" />
+    <Compile Include="..\..\..\tests\core\ModEasyHub.Core.Tests\TestDoubles\ZipBuilder.cs" Link="Shared\ZipBuilder.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,159 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - REPO (12/12/2026 7:58:09 PM)
+[Info   :   BepInEx] Running under Unity v6000.3.28.4218392
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] 1 patcher plugin loaded
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 9 plugins to load
+[Info   :   BepInEx] Loading [REPOLib 4.0.3]
+[Info   :   REPOLib] REPOLib has awoken!
+[Warning:  HarmonyX] AccessTools.DeclaredMethod: Could not find method for type SteamManager and name Awake and parameters 
+[Error  : Unity Log] ArgumentException: Undefined target method for patch method static void REPOLib.Patches.SteamManagerPatch::AwakePatch(SteamManager __instance)
+Stack trace:
+HarmonyLib.PatchClassProcessor.PatchWithAttributes (System.Reflection.MethodBase& lastOriginal) (at <474744d65d8e460fa08cd5fd82b5d65f>:0)
+HarmonyLib.PatchClassProcessor.Patch () (at <474744d65d8e460fa08cd5fd82b5d65f>:0)
+Rethrow as HarmonyException: Patching exception in method null
+HarmonyLib.PatchClassProcessor.ReportException (System.Exception exception, System.Reflection.MethodBase original) (at <474744d65d8e460fa08cd5fd82b5d65f>:0)
+HarmonyLib.PatchClassProcessor.Patch () (at <474744d65d8e460fa08cd5fd82b5d65f>:0)
+HarmonyLib.Harmony.PatchAll (System.Type type) (at <474744d65d8e460fa08cd5fd82b5d65f>:0)
+REPOLib.Plugin.Awake () (at ./Plugin.cs:35)
+UnityEngine.GameObject:AddComponent(Type)
+BepInEx.Bootstrap.Chainloader:Start()
+UnityEngine.Application:.cctor()
+Unity.VisualScripting.Ensure:ResetStaticsOnLoad()
+
+[Info   :   BepInEx] Loading [ExtractionPointConfirmButton 1.2.0]
+[Info   :com.github.zehsteam.ExtractionPointConfirmButton] ExtractionPointConfirmButton has awoken!
+[Info   :   REPOLib] Loading bundle at S:\steamapps\common\REPO\BepInEx\plugins\extractionpointconfirmbutton_assets...
+[Info   :   BepInEx] Loading [SuprimirLogsUnity 1.0.0]
+[Info   : Unity Log] [SuprimirLogsUnity] Iniciando plugin...
+[Info   : Unity Log] [SuprimirLogsUnity] Plugin carregado com sucesso.
+[Info   :   BepInEx] Loading [Free Bird 1.0.1]
+[Info   :   BepInEx] Loading [MoreHead 1.4.5]
+[Message:  MoreHead] 
+
+ ███▄ ▄███▓ ▒█████   ██▀███  ▓█████  ██░ ██ ▓█████ ▄▄▄      ▓█████▄ 
+▓██▒▀█▀ ██▒▒██▒  ██▒▓██ ▒ ██▒▓█   ▀ ▓██░ ██▒▓█   ▀▒████▄    ▒██▀ ██▌
+▓██    ▓██░▒██░  ██▒▓██ ░▄█ ▒▒███   ▒██▀███░▒███  ▒██  ▀█▄  ░██   █▌
+▒██    ▒██ ▒██   ██░▒███▀█▄  ▒▓█  ▄ ░▓█ ░██ ▒▓█  ▄░██▄▄▄▄██ ░▓█▄   ▌
+▒██▒   ░██▒░ ████▓▒░░██▓ ▒██▒░▒████▒░▓█▒░██▓░▒████▒▓█   ▓██▒░▒████▓   v1.4.5
+░ ▒░   ░  ░░ ▒░▒░▒░ ░ ▒▓ ░▒▓░░░ ▒░ ░ ▒ ░░▒░▒░░ ▒░ ░▒▒   ▓▒█░ ▒▒▓  ▒ 
+░  ░      ░  ░ ▒ ▒░   ░▒ ░ ▒░ ░ ░  ░ ▒ ░▒░ ░ ░ ░  ░ ▒   ▒▒ ░ ░ ▒  ▒ 
+░      ░   ░ ░ ░ ▒    ░░   ░    ░    ░  ░░ ░   ░    ░   ▒    ░ ░  ░ 
+       ░       ░ ░     ░        ░  ░ ░  ░  ░   ░  ░     ░  ░   ░    
+
+[Info   :  MoreHead] 黑名单管理器初始化完成，已加载 0 个黑名单项
+[Info   :  MoreHead] 正在初始化装饰物管理器...
+[Info   :  MoreHead] 装饰物管理器初始化完成，共加载了 19 个装饰物
+[Info   :  MoreHead] 已创建MOD数据总文件夹: C:/users/<user>/AppData/LocalLow/semiwork/REPO\REPOModData
+[Info   :  MoreHead] 已创建MOD特定文件夹: C:/users/<user>/AppData/LocalLow/semiwork/REPO\REPOModData\MoreHead
+[Info   :   BepInEx] Loading [Menu Lib 2.5.3]
+[Debug  :  Menu Lib] Hooking `MenuPageMain.Start`
+[Debug  :  Menu Lib] Hooking `MenuPageSettings.Start`
+[Debug  :  Menu Lib] Hooking `MenuPageColor.Start`
+[Debug  :  Menu Lib] Hooking `MenuPageEsc.Start`
+[Debug  :  Menu Lib] Hooking `MenuPageRegions.Start`
+[Debug  :  Menu Lib] Hooking `MenuPageServerList.Start`
+[Debug  :  Menu Lib] Hooking `MenuPageLobby.Start`
+[Debug  :  Menu Lib] Hooking `SemiFunc.UIMouseHover`
+[Debug  :  Menu Lib] Hooking `MenuPage.StateClosing`
+[Debug  :  Menu Lib] Hooking `ChatManager.StateInactive`
+[Info   :   BepInEx] Loading [SillyValuables 1.5.4]
+[Info   :SillyValuables] Sangrento.SillyValuables v1.5.4 has loaded!
+[Info   :   BepInEx] Loading [WesleysEnemies 2.0.0]
+[Info   : Unity Log] Loaded EnemyContent2Destroyer
+[Info   : Unity Log] Loaded EnemyContent2Gusher
+[Info   : Unity Log] Loaded EnemyContent2LostDroid
+[Info   : Unity Log] Loaded EnemyContent2Roaster
+[Info   :   BepInEx] Loading [CTRL_REVERT 1.0.0]
+[Message:   BepInEx] Chainloader startup complete
+[Info   : Unity Log] Odin Serializer ArchitectureInfo initialization with defaults (all unaligned read/writes disabled).
+[Info   : Unity Log] Odin Serializer detected whitelisted runtime platform WindowsPlayer and memory read test succeeded; enabling all unaligned memory read/writes.
+[Info   : Unity Log] Unity - Installation ID: <installation-id>
+[Info   : Unity Log] Steam - App ID: 3241660
+[Info   : Unity Log] Steam - User ID: <steam-id>
+[Info   :   REPOLib] Adding levels.
+[Info   :   REPOLib] Adding valuables to valuable presets.
+[Error  : Unity Log] PrefabRef failed to load "Valuables/SmallVoodooDoll" as GameObject. Make sure it's in a "Resources" folder.
+[Error  : Unity Log] PrefabRef failed to load "Valuables/SmallVoodooDoll" as GameObject. Make sure it's in a "Resources" folder.
+[Info   :   REPOLib] Adding enemies.
+[Error  : Unity Log] PrefabRef failed to load "Enemies/Enemy - LostDestroyer" as GameObject. Make sure it's in a "Resources" folder.
+[Info   : Unity Log] VERSION: v0.5.4
+[Info   : Unity Log] Commands Loaded (Chat): 8
+[Info   : Unity Log] Commands Loaded (Debug): 26
+[Info   : Unity Log] [MetaSave] MetaSave.es3 found
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "SmallVoodooDoll/AmbientAudio". AudioMixerGroup "Sound/Sound Master"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "SmallVoodooDoll/Sound". AudioMixerGroup "Sound/Sound Master"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/Audio". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/AudioTransform". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/AudioAttack". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/MediumAudio". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/Footsteps". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/LargeFootsteps". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/Voicelines". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDestroyer/Death". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/Death". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (1)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (2)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (5)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (3)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (4)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (6)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/SemiPuke (7)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/Audio". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/Audio Attack". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Gusher/Ambience". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/Audio". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/AudioTransform". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/AudioAttack". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/MediumAudio". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/Footsteps". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/LargeFootsteps". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/Voicelines". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - LostDroid/Death". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/Death". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (1)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (2)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (3)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (4)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (5)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (6)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/SemiPuke (7)". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/Audio". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/Audio Attack". AudioMixerGroup "Sound/Sound Effects"
+[Debug  :   REPOLib] Fixed AudioMixerGroup on GameObject "Enemy - Roaster/Ambience". AudioMixerGroup "Sound/Sound Effects"
+[Info   :   REPOLib] Adding level ambiences.
+[Debug  :SillyValuables] Controller (PlayerController) Start Prefix
+[Debug  :SillyValuables] Controller (PlayerController) Start Prefix
+[Debug  :SillyValuables] Controller (PlayerController) Start Prefix
+[Debug  :SillyValuables] Controller (PlayerController) Start Postfix
+[Debug  :SillyValuables] Controller (PlayerController) Start Postfix
+[Debug  :SillyValuables] Controller (PlayerController) Start Postfix
+[Info   :  MoreHead] 数据缓存初始化完成
+[Info   :  MoreHead] MoreHead UI已初始化
+[Info   :  MoreHead] 已初始化装备方案快捷键监听器
+[Info   : Unity Log] [Input Manager] Input layout switched from [] to [00000409].
+[Info   : Unity Log] Log: Error - [2026-12-15 09:50:30.085] [816] (command_register_win.cpp:41): Unable to write first value to registry
+
+[Info   : Unity Log] Unity - Player ID: <player-id>
+[Info   : Unity Log] [RemoteConfig] New settings loaded this session; update values accordingly.
+[Info   : Unity Log] leaving photon
+[Info   : Unity Log] Steam: Leaving lobby...
+[Info   : Unity Log] Leave to Main Menu
+[Info   :   REPOLib] Adding enemies.
+[Error  : Unity Log] PrefabRef failed to load "Enemies/Enemy - LostDestroyer" as GameObject. Make sure it's in a "Resources" folder.
+[Debug  :SillyValuables] Controller (PlayerController) Start Prefix
+[Debug  :SillyValuables] Controller (PlayerController) Start Prefix
+[Debug  :SillyValuables] Controller (PlayerController) Start Prefix
+[Debug  :SillyValuables] Controller (PlayerController) Start Postfix
+[Debug  :SillyValuables] Controller (PlayerController) Start Postfix
+[Debug  :SillyValuables] Controller (PlayerController) Start Postfix
+[Info   : Unity Log] [InputManager] Switch to UI Inputs

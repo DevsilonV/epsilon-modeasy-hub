@@ -30,7 +30,7 @@
 epsilon-modeasy-hub
 ├── src/
 │   ├── core/    → no AI: game selection, safe zip extraction, install, backups, rollback...
-│   ├── agent/   → AI: tools wrapping core, agent loop, human confirmation gate (TBD)
+│   ├── agent/   → AI (optional): read-only agents that review packages and diagnose problems
 │   └── gui/     → user interface (Avalonia UI)
 ├── tests/
 │   ├── core/
@@ -62,6 +62,25 @@ When updating, the game's `BepInEx/` is replaced by the package's, **except your
 
 If the app is closed in the middle of an update, the next time it opens it either restores the game as it was or finishes the update, and tells you.
 
+### AI assistants (optional)
+
+Two agents help with the mods. They only read: they never change your game, and the decision is always yours. Everything else works without them.
+
+- **Reviewer**: looks at a package after it is downloaded and before it is installed. If it finds problems (a missing dependency, a mod made for another version of the game…) it shows them, and you choose **Install anyway** or **Cancel**. If it finds none, or the AI fails, the mods are installed as usual. **Skip review** installs right away.
+- **Doctor**: **⋮ → Diagnose problems…** on a game's card reads the log of the last time you played and explains which mod fails and why.
+
+Each problem comes with a literal quote as evidence, and the ones without a real quote are discarded. The explanation can still be wrong.
+
+To use them, set these three environment variables and restart the app. There is no default provider and no key is included:
+
+| Variable | Value |
+|----------|-------|
+| `MODEASY_AI_KEY` | Your own API key |
+| `MODEASY_AI_ENDPOINT` | Address of an API compatible with OpenAI's, for example `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| `MODEASY_AI_MODEL` | Name of the model |
+
+**What is sent to that provider:** the name of the game, its Unity and BepInEx versions, the list of mods with what they need and which methods of the game they change and, only for the Doctor, the log. Your user name, your Steam ID and Unity's player and installation IDs are hidden first. No files are sent. The app asks for permission before the first time. Check your provider's terms and prices.
+
 ### Running from source
 
 Requires the [.NET SDK 10](https://dotnet.microsoft.com/download) (run all commands from the repository root).
@@ -89,6 +108,7 @@ Run only one test project:
 ```
 dotnet test tests/core/ModEasyHub.Core.Tests
 dotnet test tests/gui/ModEasyHub.Gui.Tests
+dotnet test tests/agent/ModEasyHub.Agent.Tests
 ```
 
 > The first `dotnet build` / `dotnet test` can take a couple of minutes while NuGet packages are restored.

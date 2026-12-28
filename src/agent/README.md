@@ -1,46 +1,56 @@
-Una carpeta de juego con BepInEx, un log como fuente de verdad y un conjunto de mods con dependencias. Propongo que se llame BepInEx Doctor, un agente que diagnostica, ordena y actualiza mods.
+# Agentes
 
-Capacidades
+Dos agentes de solo lectura que ayudan con los mods de BepInEx. Diseño y decisiones: `docs/agents-version1.md`. Progreso: `docs/agents-progress1.md`.
 
-Diagnóstico: lee LogOutput.log, identifica errores y propone causas.
-Orden de carga y conflictos: lee los manifiestos de los mods (dependencias y versiones compatibles), calcula un orden válido y detecta incompatibilidades.
-Actualización: consulta versiones nuevas, instala, verifica con el log y revierte si algo falla.
+| Agente | Cuándo actúa | Qué hace | Límite |
+|---|---|---|---|
+| **Revisor** (`ReviewerAgent`) | Con el paquete descargado y validado, antes de instalar | Busca dependencias que faltan o son antiguas, círculos, incompatibilidades y mods hechos para otra versión del juego | 60 s |
+| **Doctor** (`DoctorAgent`) | Al pulsar "Diagnose problems…" | Lee el log de la última partida y explica qué mod falla, por qué y qué se puede intentar | 120 s |
 
-Herramientas del agente
+Ninguno modifica archivos ni decide: el Revisor avisa y el usuario elige; el Doctor solo informa.
 
-Herramienta	Función
-leer_info_juego(ruta)	Versión, motor (Mono o IL2CPP) y si BepInEx está instalado
-listar_mods()	Mods instalados con su versión
-leer_manifiesto(mod)	Dependencias y compatibilidad declaradas
-leer_log()	Contenido de LogOutput.log
-buscar_version(mod)	Versiones disponibles en el registro de mods
-descargar_y_extraer(url, destino)	Con validación de rutas y límite de tamaño
-instalar_mod(mod, versión) / desinstalar_mod(mod)	Operaciones sobre una copia
-revertir(paso)	Restaura desde la copia de seguridad
+## Cómo funciona
 
-Bucle
+1. `AgentRunner` envía al modelo las instrucciones, el objetivo y las herramientas.
+2. El modelo pide herramientas; el bucle las ejecuta y le devuelve el resultado, 10 llamadas al modelo como máximo.
+3. Termina cuando el modelo entrega su informe con `submit_report`.
+4. `EvidenceChecker` descarta los problemas que no citan un texto real de esos resultados.
 
-Diagnosticar, planificar, pedir confirmación, actuar, verificar con el log y corregir, con un máximo de pasos. Las acciones que modifican archivos solo se ejecutan tras tu aprobación del plan.
+## Herramientas
 
-Decisión de diseño importante: el agente trabaja primero sobre una copia de la carpeta de mods, nunca directamente sobre la instalación real. Así cualquier error es reversible, y es un buen punto para defender en la memoria.
+| Herramienta | Qué devuelve | Revisor | Doctor |
+|---|---|---|---|
+| `list_mods` | Id, nombre, versión y archivo de cada mod, y los archivos ilegibles | Del zip | De la carpeta |
+| `read_dependencies(mod)` | Dependencias, versión mínima e incompatibilidades | Sí | Sí |
+| `check_patches(mod)` | Métodos que el mod modifica y el juego no tiene | Sí | Sí |
+| `game_info` | Juego y versiones de Unity y BepInEx | Sí | Sí |
+| `log_summary` | Errores y avisos agrupados | No | Sí |
+| `read_log_lines(from, to)` | Líneas literales del log | No | Sí |
 
-Alcance recomendado
+Los datos salen de `src/core/ModEasyHub.Core/Inspection/`, que no usa IA. Los `.dll` se leen sin cargarlos ni ejecutarlos.
 
-Tres capacidades a la vez son mucho para una asignatura. Te propongo tres fases, cada una entregable por sí sola:
+## Seguridad y privacidad
 
-Fase 1 (núcleo): diagnóstico de logs, solo lectura. Es la idea que más te gustó.
-Fase 2: orden de carga y conflictos, con plan previo y confirmación.
-Fase 3 (opcional): actualización de mods con reversión. Si el tiempo aprieta, puedes presentarla como trabajo futuro.
+- No hay ninguna herramienta que escriba, ejecute, acepte rutas o acceda a internet. Si el texto de un mod intenta dar órdenes al modelo, lo peor que puede lograr es un informe equivocado.
+- `Redactor` oculta el usuario, el SteamID y los identificadores de Unity en todo lo que devuelven las herramientas.
+- La clave solo se lee de `MODEASY_AI_KEY`. No aparece en errores ni en informes.
+- Se pide permiso antes del primer envío (`ConsentStore`), uno por proveedor.
 
-Evaluación
+## Evaluación
 
-Prepara entre 6 y 8 escenarios de prueba:
+`ModEasyHub.Agent.Eval` es una consola de desarrollo que no entra en la app. Ejecuta 8 casos, 3 veces cada uno, con un modelo real, y los compara con un script de reglas fijas (`FixedRules`) que usa los mismos datos.
 
-Dependencia que falta.
-Versión incompatible.
-Dependencia circular.
-Zip malicioso con rutas ../.
-Mod corrupto.
-Instalación correcta, en la que el agente no debe cambiar nada. Este caso negativo suele impresionar al tribunal.
+Con las tres variables definidas, desde la raíz del repo:
 
-Compara el agente con un script fijo o con una lista de reglas, y mide porcentaje de casos resueltos, pasos usados y cambios innecesarios.
+```
+dotnet run --project src/agent/ModEasyHub.Agent.Eval -- --out docs/agents-evaluation1.md
+```
+
+`--rules` ejecuta solo las reglas, sin IA ni variables. `--case 5` ejecuta un solo caso. `--runs` y `--pause` cambian las repeticiones y la pausa entre ellas (20 s, por los límites gratuitos).
+
+Qué tener en cuenta al leer los resultados:
+
+- **Las reglas resuelven los 8 casos**, sin falsas alarmas, así que en esa cifra la IA solo puede empatar. Los casos son problemas conocidos, y las reglas se escribieron conociéndolos.
+- Lo que la tabla no mide es la explicación, qué propone el Doctor o qué pasa con errores que ninguna regla prevé.
+- El corrector solo busca nombres. Si la explicación es correcta hay que leerlo en "Qué dijo la IA".
+- Los mods de prueba son generados. Los logs de REPO y Dino Park son reales, sin datos personales.

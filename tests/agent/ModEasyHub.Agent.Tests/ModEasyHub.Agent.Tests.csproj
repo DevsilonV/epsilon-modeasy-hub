@@ -20,14 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\agent\ModEasyHub.Agent\ModEasyHub.Agent.csproj" />
-  </ItemGroup>
-
-  <!-- Generators of fake games, mods and packages, shared with the core tests. -->
-  <ItemGroup>
-    <Compile Include="..\..\core\ModEasyHub.Core.Tests\TestDoubles\TempDir.cs" Link="Shared\TempDir.cs" />
-    <Compile Include="..\..\core\ModEasyHub.Core.Tests\TestDoubles\TestAssembly.cs" Link="Shared\TestAssembly.cs" />
-    <Compile Include="..\..\core\ModEasyHub.Core.Tests\TestDoubles\ModAttributeStubs.cs" Link="Shared\ModAttributeStubs.cs" />
-    <Compile Include="..\..\core\ModEasyHub.Core.Tests\TestDoubles\ZipBuilder.cs" Link="Shared\ZipBuilder.cs" />
+    <!-- Also brings the generators of fake games, mods and packages. -->
+    <ProjectReference Include="..\..\..\src\agent\ModEasyHub.Agent.Eval\ModEasyHub.Agent.Eval.csproj" />
   </ItemGroup>
 
 </Project>
