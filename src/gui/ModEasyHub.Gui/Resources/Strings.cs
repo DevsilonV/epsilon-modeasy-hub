@@ -129,4 +129,13 @@ public static class Strings
     public static string AiErrorTimedOut => Get(nameof(AiErrorTimedOut));
     public static string AiErrorNoReport => Get(nameof(AiErrorNoReport));
     public static string AiErrorProvider => Get(nameof(AiErrorProvider));
+    public static string ReviewingText => Get(nameof(ReviewingText));
+    public static string SkipReviewButton => Get(nameof(SkipReviewButton));
+    public static string AiReviewConsentMessage => Get(nameof(AiReviewConsentMessage));
+    public static string InstallWithoutReviewButton => Get(nameof(InstallWithoutReviewButton));
+    public static string ReviewTitle => Get(nameof(ReviewTitle));
+    public static string ReviewIntro => Get(nameof(ReviewIntro));
+    public static string ReviewLikelyLabel => Get(nameof(ReviewLikelyLabel));
+    public static string ReviewPossibleLabel => Get(nameof(ReviewPossibleLabel));
+    public static string InstallAnywayButton => Get(nameof(InstallAnywayButton));
 }

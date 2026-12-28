@@ -35,18 +35,23 @@ public partial class App : Application
             var registry = cache.Load();
             var source = new GitHubReleaseSource(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
             var checker = new ReleaseChecker(source, registry, cache);
-            var updater = new ModUpdater(
-                library, registry, source, new PackageInstaller(), AppDataPaths.GetDownloadsDirectory());
             // Sin -p:Version (compilado desde el código fuente) es 0.0.0-dev, es decir, null: "dev".
             var currentVersion = AppVersion.FromInformationalVersion(
                 typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
             var window = new MainWindow();
             var dialogs = new AvaloniaDialogService(window);
+            var consent = new ConsentStore(Path.Combine(AppDataPaths.GetDataDirectory(), "ai-consent.json"));
+            var reviewer = new PackageReviewer(
+                dialogs, consent,
+                () => AgentSettings.FromEnvironment(), settings => new ReviewerAgent(ModelClient.Create(settings)));
+            var updater = new ModUpdater(
+                library, registry, source, new PackageInstaller(), AppDataPaths.GetDownloadsDirectory(), reviewer: reviewer);
             var diagnosis = new DiagnosisLauncher(
-                dialogs, new ConsentStore(Path.Combine(AppDataPaths.GetDataDirectory(), "ai-consent.json")),
+                dialogs, consent,
                 () => AgentSettings.FromEnvironment(), settings => new DoctorAgent(ModelClient.Create(settings)));
             var viewModel = new MainViewModel(
-                library, dialogs, checker, registry, updater, new AppUpdateChecker(source), currentVersion, diagnosis);
+                library, dialogs, checker, registry, updater, new AppUpdateChecker(source), currentVersion, diagnosis,
+                reviewer);
             window.DataContext = viewModel;
             window.Opened += async (_, _) => await viewModel.InitializeAsync();
             desktop.MainWindow = window;

@@ -29,14 +29,20 @@ public sealed class TestChecking : IDisposable
     /// <param name="currentVersion">Versión del programa; por defecto <c>null</c> ("dev"), que no consulta GitHub, así
     /// <see cref="FakeReleaseSource.TotalCalls"/> solo cuenta los repos de mods.</param>
     public MainViewModel CreateViewModel(GameLibrary library, IDialogService dialogs, AppVersion? currentVersion = null,
-        DiagnosisLauncher? diagnosis = null) =>
-        new(library, dialogs,
+        DiagnosisLauncher? diagnosis = null, PackageReviewer? reviewer = null)
+    {
+        reviewer ??= new PackageReviewer(
+            dialogs, new ConsentStore(Path.Combine(_dir, "consent.json")),
+            () => AgentSettings.FromEnvironment(_ => null), _ => throw new InvalidOperationException("No AI in this test."));
+        return new(library, dialogs,
             new ReleaseChecker(Source, Registry, new JsonRepoCacheStore(CacheFile)), Registry,
-            new ModUpdater(library, Registry, Source, new PackageInstaller(), DownloadsDirectory),
+            new ModUpdater(library, Registry, Source, new PackageInstaller(), DownloadsDirectory, reviewer: reviewer),
             new AppUpdateChecker(Source), currentVersion,
             diagnosis ?? new DiagnosisLauncher(
                 dialogs, new ConsentStore(Path.Combine(_dir, "consent.json")),
-                () => AgentSettings.FromEnvironment(_ => null), _ => throw new InvalidOperationException("No AI in this test.")));
+                () => AgentSettings.FromEnvironment(_ => null), _ => throw new InvalidOperationException("No AI in this test.")),
+            reviewer);
+    }
 
     public void Dispose()
     {

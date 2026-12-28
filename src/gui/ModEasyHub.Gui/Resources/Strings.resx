@@ -123,4 +123,13 @@
   <data name="AiErrorTimedOut" xml:space="preserve"><value>The AI took too long to answer. Try again or, if it keeps happening, set a faster model in MODEASY_AI_MODEL and restart the app.</value></data>
   <data name="AiErrorNoReport" xml:space="preserve"><value>The AI finished without giving a valid report. Try again, or use another model.</value></data>
   <data name="AiErrorProvider" xml:space="preserve"><value>The AI provider returned an error. Try again later; if it keeps failing, check MODEASY_AI_ENDPOINT and MODEASY_AI_MODEL.</value></data>
+  <data name="ReviewingText" xml:space="preserve"><value>Reviewing the package…</value></data>
+  <data name="SkipReviewButton" xml:space="preserve"><value>Skip review</value></data>
+  <data name="AiReviewConsentMessage" xml:space="preserve"><value>Before installing mods, an AI can review them and warn you of possible problems. For that, the app sends the list of mods, and what they need and change in the game, to {0}. If you use “Diagnose problems…”, the log of the game is sent too.&#10;&#10;Your user name and your Steam and Unity identifiers are hidden first. The AI can only read: it never changes your game.&#10;&#10;If you prefer not to, the mods are installed without a review and you won't be asked again before installing.</value></data>
+  <data name="InstallWithoutReviewButton" xml:space="preserve"><value>Install without review</value></data>
+  <data name="ReviewTitle" xml:space="preserve"><value>Possible problems in the mods for {0}</value></data>
+  <data name="ReviewIntro" xml:space="preserve"><value>The review found this in the package. Nothing has been installed yet.</value></data>
+  <data name="ReviewLikelyLabel" xml:space="preserve"><value>Likely problem</value></data>
+  <data name="ReviewPossibleLabel" xml:space="preserve"><value>Possible problem</value></data>
+  <data name="InstallAnywayButton" xml:space="preserve"><value>Install anyway</value></data>
 </root>

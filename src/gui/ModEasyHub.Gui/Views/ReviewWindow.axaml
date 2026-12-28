@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModEasyHub.Gui.ViewModels"
+        x:Class="ModEasyHub.Gui.Views.ReviewWindow"
+        x:DataType="vm:ReviewViewModel"
+        Title="{Binding Title}"
+        Width="600" Height="480" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Styles>
+        <!-- Colors: Resources/Theme.axaml -->
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="{DynamicResource AppSecondaryTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.likely">
+            <Setter Property="Foreground" Value="{DynamicResource AppWarningBrush}" />
+        </Style>
+    </Window.Styles>
+    <!-- Everything the AI writes goes in a TextBlock: plain text, without links -->
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding IntroText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16">
+            <StackPanel Spacing="12">
+                <ItemsControl ItemsSource="{Binding Findings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FindingViewModel">
+                            <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                                    CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="secondary" Classes.likely="{Binding IsLikely}" Text="{Binding Label}" />
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding Evidence}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock Classes="secondary" Text="{Binding}" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Expander Header="{Binding StepsTitle}" IsVisible="{Binding HasSteps}" HorizontalAlignment="Stretch">
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Classes="secondary" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding DisclaimerText}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Margin="0,0,16,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="InstallButton" Content="{Binding InstallAnywayText}" MinWidth="80"
+                        HorizontalContentAlignment="Center" />
+                <!-- Enter and Esc cancel: installing requires pressing its button -->
+                <Button x:Name="CancelButton" Content="{Binding CancelText}" MinWidth="80" IsDefault="True" IsCancel="True"
+                        HorizontalContentAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

@@ -11,7 +11,13 @@ using ModEasyHub.Gui.Services;
 namespace ModEasyHub.Gui.ViewModels;
 
 /// <param name="IsLikely">Probable cause; if not, only possibly related.</param>
-public sealed record FindingViewModel(string Label, bool IsLikely, string Title, string Reason, IReadOnlyList<string> Evidence);
+public sealed record FindingViewModel(string Label, bool IsLikely, string Title, string Reason, IReadOnlyList<string> Evidence)
+{
+    public static FindingViewModel From(Finding finding, string likelyLabel, string possibleLabel) => new(
+        finding.Severity == Severity.Likely ? likelyLabel : possibleLabel,
+        finding.Severity == Severity.Likely, finding.Title, finding.Reason,
+        finding.Evidence.Select(e => string.Format(Strings.DiagnosisEvidence, e.Quote.Trim())).ToList());
+}
 
 /// <summary>The diagnosis window: first the steps of the Doctor as it works, then its report or the error.</summary>
 /// <param name="isStale">The mods changed after the log was written.</param>
@@ -120,10 +126,9 @@ public sealed partial class DiagnosisViewModel(
 
     private void ShowReport(AgentReport report)
     {
-        Findings = report.Findings.Select(f => new FindingViewModel(
-            f.Severity == Severity.Likely ? Strings.DiagnosisLikelyLabel : Strings.DiagnosisPossibleLabel,
-            f.Severity == Severity.Likely, f.Title, f.Reason,
-            f.Evidence.Select(e => string.Format(Strings.DiagnosisEvidence, e.Quote.Trim())).ToList())).ToList();
+        Findings = report.Findings
+            .Select(f => FindingViewModel.From(f, Strings.DiagnosisLikelyLabel, Strings.DiagnosisPossibleLabel))
+            .ToList();
         Suggestions = report.Findings
             .Select(f => f.Suggestion?.Trim())
             .Where(s => !string.IsNullOrEmpty(s))

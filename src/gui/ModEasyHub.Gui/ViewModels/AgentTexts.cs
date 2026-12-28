@@ -23,6 +23,12 @@ public static class AgentTexts
         ? string.Format(Strings.DiagnosisWaitingText, Math.Ceiling(wait.TotalSeconds))
         : Strings.DiagnosisRunningText;
 
+    /// <summary>The line of the card: the current step, because there is no room for a list.</summary>
+    public static string Reviewing(AgentProgress progress) =>
+        progress.Step is { } step ? For(step)
+        : progress.Wait is not null ? Running(progress)
+        : Strings.ReviewingText;
+
     public static string For(AgentStep step)
     {
         var text = step.Tool switch

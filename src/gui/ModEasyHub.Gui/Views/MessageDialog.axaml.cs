@@ -24,10 +24,12 @@ public partial class MessageDialog : Window
         MessageText.Text = message;
     }
 
-    public static MessageDialog CreateConfirm(string title, string message, string confirmText)
+    public static MessageDialog CreateConfirm(string title, string message, string confirmText, string? cancelText = null)
     {
         var dialog = new MessageDialog(title, message);
         dialog.OkButton.Content = confirmText;
+        if (cancelText is not null)
+            dialog.CancelButton.Content = cancelText;
         // Acción destructiva: Enter y Esc cancelan; confirmar exige pulsar el botón.
         dialog.OkButton.IsDefault = false;
         dialog.OkButton.IsCancel = false;

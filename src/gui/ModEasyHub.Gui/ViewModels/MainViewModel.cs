@@ -16,9 +16,10 @@ namespace ModEasyHub.Gui.ViewModels;
 /// <param name="appUpdates">Mira si hay una versión más nueva del programa.</param>
 /// <param name="currentVersion">Versión del programa; <c>null</c> en la versión de desarrollo ("dev").</param>
 /// <param name="diagnosis">Runs the Doctor on a game ("Diagnose problems…").</param>
+/// <param name="reviewer">The one <paramref name="updater"/> uses: its steps are shown on the card, and it can be skipped.</param>
 public sealed partial class MainViewModel(
     GameLibrary library, IDialogService dialogs, ReleaseChecker checker, RepoRegistry registry, ModUpdater updater,
-    AppUpdateChecker appUpdates, AppVersion? currentVersion, DiagnosisLauncher diagnosis)
+    AppUpdateChecker appUpdates, AppVersion? currentVersion, DiagnosisLauncher diagnosis, PackageReviewer reviewer)
     : ObservableObject
 {
     /// <summary>Resultado de la última comprobación de cada repo (se acumula: una comprobación parcial no borra el resto).</summary>
@@ -30,7 +31,7 @@ public sealed partial class MainViewModel(
     /// <summary>Tarjeta que se está actualizando: <see cref="Refresh"/> la reutiliza para no perder el progreso.</summary>
     private GameCardViewModel? _updatingCard;
 
-    /// <summary>Cancela la descarga en marcha; null si no hay actualización.</summary>
+    /// <summary>Cancela la descarga o la revisión en marcha; null si no hay actualización.</summary>
     private CancellationTokenSource? _updateCts;
 
     /// <summary>
@@ -326,7 +327,7 @@ public sealed partial class MainViewModel(
     private bool CanUpdateMods(GameCardViewModel? card) => CanModify() && card is { CanUpdate: true };
 
     /// <summary>
-    /// "Install mods" / "Update mods" de la tarjeta, sin confirmación. Al terminar: aviso de éxito, mensaje del error
+    /// "Install mods" / "Update mods" de la tarjeta, sin confirmación (salvo que el Revisor vea problemas). Al terminar: aviso de éxito, mensaje del error
     /// o nada si se canceló; siempre se rehacen las tarjetas.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanUpdateMods))]
@@ -336,6 +337,7 @@ public sealed partial class MainViewModel(
         _updatingCard = card;
         card.StartUpdate();
         IsBusy = true;
+        reviewer.Progressed += card.ReportReview;
 
         UpdateResult result;
         try
@@ -346,6 +348,7 @@ public sealed partial class MainViewModel(
         }
         finally
         {
+            reviewer.Progressed -= card.ReportReview;
             _updatingCard = null;
             _updateCts.Dispose();
             _updateCts = null;
@@ -362,9 +365,13 @@ public sealed partial class MainViewModel(
 
     private bool CanCancelUpdate() => IsBusy;
 
-    /// <summary>Cancela la descarga. Si ya se está instalando, no tiene efecto: la instalación nunca se corta a medias.</summary>
+    /// <summary>Cancela la descarga o la revisión. Si ya se está instalando, no tiene efecto: la instalación nunca se corta a medias.</summary>
     [RelayCommand(CanExecute = nameof(CanCancelUpdate))]
     private void CancelUpdate() => _updateCts?.Cancel();
+
+    /// <summary>"Skip review": installs now, without waiting for the AI.</summary>
+    [RelayCommand]
+    private void SkipReview() => reviewer.Skip();
 
     /// <summary>Also without the .exe: the log and the mods may still be there. Not while mods are being changed.</summary>
     private bool CanDiagnose() => !IsBusy;
@@ -391,6 +398,7 @@ public sealed partial class MainViewModel(
                 DiagnoseCommand = DiagnoseCommand,
                 UpdateCommand = UpdateModsCommand,
                 CancelUpdateCommand = CancelUpdateCommand,
+                SkipReviewCommand = SkipReviewCommand,
                 IsBusy = IsBusy
             });
         }

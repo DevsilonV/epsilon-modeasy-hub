@@ -1,7 +1,7 @@
 # Agentes v1 (Revisor y Doctor): progreso de la implementación (backlog)
 
 Fecha: 2026-12-28
-Estado: **T1 a T5 hechas y commiteadas.** El Doctor, probado con Gemini en REPO; falta Dino Park. Siguiente: T6.
+Estado: **T1 a T6 hechas y commiteadas.** El Doctor, probado con Gemini en REPO; falta Dino Park. El Revisor, sin probar con un modelo real. Siguiente: T7.
 
 Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 
@@ -16,9 +16,10 @@ Plan seguido: `agents-implementation1.md`. Diseño: `agents-version1.md`.
 | T3 | Bucle del agente, herramientas y verificación de pruebas (`src/agent/`) | **[Hecho]**, commit `e6c7651` | 79 |
 | T4 | Doctor y su ventana | **[Hecho]**, probada con Gemini en REPO | 43 |
 | T5 | Paso de revisión en `ModUpdater` (`core/Mods/`) | **[Hecho]** | 10 |
-| T6 y T7 | Ver el plan | Pendiente | - |
+| T6 | Revisor y su aviso | **[Hecho]**, sin probar con un modelo real | 22 |
+| T7 | Ver el plan | Pendiente | - |
 
-Última verificación: `dotnet test` → **686 de 686 correctos** (409 de `core`, 187 de la interfaz y 90 de `agent`); compilación completa sin advertencias.
+Última verificación: `dotnet test` → **708 de 708 correctos** (409 de `core`, 208 de la interfaz y 91 de `agent`); compilación completa sin advertencias.
 
 ## T1: leer los mods
 
@@ -126,3 +127,26 @@ Proyectos nuevos `ModEasyHub.Agent` y `ModEasyHub.Agent.Tests`, con `Microsoft.E
 4. **`ModUpdater` no corta a un revisor que ignore la cancelación:** espera a que termine. El de T6 debe respetarla.
 
 **Para T6:** `GameCardViewModel.ReportProgress` trata como instalación cualquier fase que no sea la descarga; hay que añadirle `Reviewing`, con "Skip review" y "Cancel".
+
+## T6: Revisor
+
+- `ReviewerAgent`: instrucciones del Revisor, con 60 s de límite. Lee el paquete desde el zip.
+- `PackageReviewer` (interfaz): el `IPackageReviewer` de T5. Mira las variables y el consentimiento, llama a la IA y solo pregunta si hay problemas.
+- `ReviewWindow` y `ReviewViewModel`: el aviso, con "Install anyway" y "Cancel".
+- Tarjeta: paso actual, "Skip review" y "Cancel".
+
+**Comprobado sin pantalla, con datos simulados:** aviso (temas claro y oscuro), consentimiento y tarjeta. Cerrar con la ✕, Esc y Enter cancelan; solo el botón "Install anyway" instala.
+
+### Falta probar (desarrollador)
+
+- [ ] Instalar un paquete correcto en un juego de prueba: no debe avisar de nada.
+- [ ] Instalar otro al que le falte una dependencia obligatoria: debe nombrarla.
+- [ ] "Skip review" y "Cancel" durante la revisión.
+
+### Decisiones de Claude pendientes de revisar
+
+1. **El consentimiento del Revisor tiene su propio texto**, y el botón para rechazar dice "Install without review": "Cancel" haría pensar que no se instala. Cerrar esa ventana también cuenta como rechazo, e instala.
+2. **La respuesta se comparte con el Doctor**, y el texto lo dice. Tras un rechazo, el Revisor vuelve a funcionar si se acepta en el Doctor.
+3. **Si todos los problemas se descartan por falta de pruebas, se instala sin avisar**, igual que si no hubiera ninguno.
+4. **Si la IA falla, no se dice nada:** se instala como siempre. No se distingue de una revisión sin problemas.
+5. **El Revisor no propone soluciones**, solo problemas: el diseño las reserva para el Doctor.

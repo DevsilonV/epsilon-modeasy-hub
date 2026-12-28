@@ -13,7 +13,8 @@ public interface IDialogService
     Task ShowMessageAsync(string title, string message);
 
     /// <summary>Pide confirmación. Devuelve <c>true</c> solo si se pulsa confirmar; cerrar la ventana equivale a cancelar.</summary>
-    Task<bool> ConfirmAsync(string title, string message, string confirmText);
+    /// <param name="cancelText">Text of the other button; by default, "Cancel".</param>
+    Task<bool> ConfirmAsync(string title, string message, string confirmText, string? cancelText = null);
 
     /// <summary>Abre la ventana modal "Manage repositories" y vuelve cuando se cierra.</summary>
     Task ShowRepositoriesAsync(RepositoriesViewModel vm);
@@ -29,6 +30,9 @@ public interface IDialogService
 
     /// <summary>Opens the diagnosis window, which starts <paramref name="vm"/>. Returns when it is closed.</summary>
     Task ShowDiagnosisAsync(DiagnosisViewModel vm);
+
+    /// <summary>Shows the problems of a package. True only for "Install anyway": closing the window cancels.</summary>
+    Task<bool> ShowReviewAsync(ReviewViewModel vm);
 
     /// <summary>Copies <paramref name="text"/> to the clipboard.</summary>
     Task CopyTextAsync(string text);

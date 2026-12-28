@@ -40,9 +40,18 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
     [NotifyPropertyChangedFor(nameof(ShowUpdateButton))]
     private bool _isUpdating;
 
-    /// <summary>En la fase de descarga (barra con porcentaje y botón Cancel); si no, instalando (barra indeterminada).</summary>
+    /// <summary>En la fase de descarga (barra con porcentaje y botón Cancel); si no, revisando o instalando (barra indeterminada).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCancel))]
     private bool _isDownloading;
+
+    /// <summary>An AI is looking at the package: "Skip review" and "Cancel".</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCancel))]
+    private bool _isReviewing;
+
+    /// <summary>Until it starts installing: an install is never cut half-way.</summary>
+    public bool CanCancel => IsDownloading || IsReviewing;
 
     /// <summary>Porcentaje descargado, de 0 a 100.</summary>
     [ObservableProperty]
@@ -73,6 +82,7 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
     public void ReportProgress(UpdateProgress progress)
     {
         IsDownloading = progress.Phase == UpdatePhase.Downloading;
+        IsReviewing = progress.Phase == UpdatePhase.Reviewing;
         if (IsDownloading)
         {
             ProgressValue = progress.TotalBytes > 0
@@ -83,11 +93,20 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
         else
         {
             ProgressValue = 100;
-            ProgressText = Strings.InstallingText;
+            ProgressText = IsReviewing ? Strings.ReviewingText : Strings.InstallingText;
         }
     }
 
+    /// <summary>What the Reviewer is doing. Ignored outside of the review: it may arrive late.</summary>
+    public void ReportReview(string text)
+    {
+        if (IsReviewing)
+            ProgressText = text;
+    }
+
     public string CancelText => Strings.CancelButton;
+
+    public string SkipReviewText => Strings.SkipReviewButton;
 
     // --- Datos del juego ---
 
@@ -113,6 +132,8 @@ public sealed partial class GameCardViewModel(GameItem item, ModStatusInfo statu
     public ICommand? UpdateCommand { get; init; }
 
     public ICommand? CancelUpdateCommand { get; init; }
+
+    public ICommand? SkipReviewCommand { get; init; }
 
     public string ChangeRepoText => Strings.ChangeRepoMenuItem;
 

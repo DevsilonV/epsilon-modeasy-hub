@@ -82,14 +82,20 @@
                     Command="{Binding UpdateCommand}" CommandParameter="{Binding}"
                     IsVisible="{Binding ShowUpdateButton}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-            <!-- Progreso de la actualización: barra con porcentaje al descargar, indeterminada al instalar -->
+            <!-- Progreso de la actualización: barra con porcentaje al descargar, indeterminada al revisar e instalar -->
             <StackPanel Spacing="6" IsVisible="{Binding IsUpdating}">
                 <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}"
                              IsIndeterminate="{Binding !IsDownloading}" />
-                <TextBlock Classes="status" Text="{Binding ProgressText}" TextAlignment="Center" />
-                <!-- Solo se puede cancelar mientras se descarga: la instalación nunca se corta a medias -->
-                <Button Content="{Binding CancelText}" Command="{Binding CancelUpdateCommand}"
-                        IsVisible="{Binding IsDownloading}" HorizontalAlignment="Center" />
+                <TextBlock Classes="status" Text="{Binding ProgressText}" TextAlignment="Center"
+                           TextWrapping="Wrap" />
+                <!-- Se puede cancelar hasta que empieza a instalar: la instalación nunca se corta a medias -->
+                <StackPanel HorizontalAlignment="Center" Spacing="6" IsVisible="{Binding CanCancel}">
+                    <Button Content="{Binding SkipReviewText}" Command="{Binding SkipReviewCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            IsVisible="{Binding IsReviewing}" />
+                    <Button Content="{Binding CancelText}" Command="{Binding CancelUpdateCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                </StackPanel>
             </StackPanel>
         </StackPanel>
     </LayoutTransformControl>

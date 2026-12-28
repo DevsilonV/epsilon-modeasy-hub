@@ -27,10 +27,13 @@ public sealed class FakeDialogService : IDialogService
 
     public string? LastConfirmMessage { get; private set; }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    public string? LastConfirmCancelText { get; private set; }
+
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText, string? cancelText = null)
     {
         ConfirmCalls++;
         LastConfirmMessage = message;
+        LastConfirmCancelText = cancelText;
         return Task.FromResult(ConfirmResult);
     }
 
@@ -83,6 +86,21 @@ public sealed class FakeDialogService : IDialogService
     {
         DiagnosesShown.Add(vm);
         await vm.RunAsync();
+    }
+
+    /// <summary>What the user answers to the warning of the Reviewer: true, "Install anyway".</summary>
+    public bool InstallAnyway { get; set; }
+
+    public List<ReviewViewModel> ReviewsShown { get; } = [];
+
+    /// <summary>Runs while the warning is "open".</summary>
+    public Action? WhileReviewOpen { get; set; }
+
+    public Task<bool> ShowReviewAsync(ReviewViewModel vm)
+    {
+        ReviewsShown.Add(vm);
+        WhileReviewOpen?.Invoke();
+        return Task.FromResult(InstallAnyway);
     }
 
     public List<string> Copied { get; } = [];

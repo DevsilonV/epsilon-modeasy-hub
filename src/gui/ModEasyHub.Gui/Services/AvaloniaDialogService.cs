@@ -35,8 +35,8 @@ public sealed class AvaloniaDialogService(Window mainWindow) : IDialogService
     public Task ShowMessageAsync(string title, string message) =>
         new MessageDialog(title, message).ShowDialog(Owner);
 
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
-        await MessageDialog.CreateConfirm(title, message, confirmText).ShowDialog<bool>(Owner);
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, string? cancelText = null) =>
+        await MessageDialog.CreateConfirm(title, message, confirmText, cancelText).ShowDialog<bool>(Owner);
 
     public async Task ShowRepositoriesAsync(RepositoriesViewModel vm)
     {
@@ -65,6 +65,8 @@ public sealed class AvaloniaDialogService(Window mainWindow) : IDialogService
     }
 
     public Task ShowDiagnosisAsync(DiagnosisViewModel vm) => new DiagnosisWindow { DataContext = vm }.ShowDialog(Owner);
+
+    public Task<bool> ShowReviewAsync(ReviewViewModel vm) => new ReviewWindow { DataContext = vm }.ShowDialog<bool>(Owner);
 
     public async Task CopyTextAsync(string text)
     {
